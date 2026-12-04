@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Nafasi\Coordinate;
 use App\Nafasi\Location;
 use App\Nafasi\Matcher;
 use App\Nafasi\Models\Area;
@@ -58,8 +59,8 @@ class FindController
     public function near(Request $request, Matcher $matcher, string $need)
     {
         $point = validator($request->only('latitude', 'longitude'), [
-            'latitude' => 'required|numeric|between:-90,90',
-            'longitude' => 'required|numeric|between:-180,180',
+            'latitude' => ['bail', 'required', Coordinate::latitude()],
+            'longitude' => ['bail', 'required', Coordinate::longitude()],
         ]);
 
         if ($point->fails()) {

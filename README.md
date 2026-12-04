@@ -26,6 +26,16 @@ php artisan serve
 
 Public pages are at `/`, staff sign-in at `/staff/login`. Tests: `php artisan test`.
 
+## Before any server: update the dependencies
+
+The locked versions were carried over from the old app and have published security
+advisories (the `composer audit` step in CI lists them and fails until this is done):
+
+```bash
+composer update && composer audit && php artisan test
+git add composer.lock && git commit -m "Update dependencies"
+```
+
 ## Put it on a server
 
 1. Use HTTPS. Point the web root at `public/` only.

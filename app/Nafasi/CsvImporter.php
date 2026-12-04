@@ -27,8 +27,8 @@ class CsvImporter
             foreach ($rows as $line => $row) {
                 $this->validate($row, [
                     'county' => 'required', 'name' => 'required',
-                    'latitude' => 'required|numeric|between:-90,90',
-                    'longitude' => 'required|numeric|between:-180,180',
+                    'latitude' => ['bail', 'required', Coordinate::latitude()],
+                    'longitude' => ['bail', 'required', Coordinate::longitude()],
                 ], $line);
 
                 Area::updateOrCreate(

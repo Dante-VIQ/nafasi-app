@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Staff;
 
 use App\Models\User;
+use App\Nafasi\Coordinate;
 use App\Nafasi\Models\Area;
 use App\Nafasi\Models\Provider;
 use App\Nafasi\Models\StatusUpdate;
@@ -108,7 +109,7 @@ class AdminController
     {
         $data = $request->validate([
             'county' => 'required|string|max:60', 'name' => 'required|string|max:80',
-            'latitude' => 'required|numeric|between:-90,90', 'longitude' => 'required|numeric|between:-180,180',
+            'latitude' => ['bail', 'required', Coordinate::latitude()], 'longitude' => ['bail', 'required', Coordinate::longitude()],
         ]);
 
         Area::updateOrCreate(['county' => $data['county'], 'name' => $data['name']], $data);
