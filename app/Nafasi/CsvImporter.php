@@ -53,19 +53,7 @@ class CsvImporter
                 $row['capabilities'] = $this->list($row['capabilities']);
                 $row['does_not_handle'] = $this->list($row['does_not_handle']);
 
-                $this->validate($row, [
-                    'code' => 'required', 'name' => 'required', 'type' => 'required', 'county' => 'required',
-                    'latitude' => 'required|numeric|between:-90,90',
-                    'longitude' => 'required|numeric|between:-180,180',
-                    'phone' => ['required', 'regex:/^\+?[0-9 ]{3,20}$/'],
-                    'capabilities' => 'required|array',
-                    'capabilities.*' => 'in:'.implode(',', config('nafasi.capabilities')),
-                    'does_not_handle.*' => 'in:'.implode(',', array_keys(config('nafasi.needs'))),
-                    'open_24h' => 'nullable|in:0,1',
-                    'opens_at' => 'nullable|date_format:H:i|required_with:closes_at',
-                    'closes_at' => 'nullable|date_format:H:i|required_with:opens_at',
-                    'verified_on' => 'nullable|date_format:Y-m-d|before_or_equal:today',
-                ], $line);
+                $this->validate($row, ProviderRules::rules(), $line);
 
                 if (isset($codes[$row['code']])) {
                     throw new RuntimeException("Row {$line}: code [{$row['code']}] is already used on row {$codes[$row['code']]}.");
@@ -118,7 +106,7 @@ class CsvImporter
 
     private function transaction(callable $work): int
     {
-        return DB::connection(config('tenancy.database.central_connection'))->transaction($work);
+        return DB::transaction($work);
     }
 
     /** @return array<int, array<string, string>> keyed by line number in the file */

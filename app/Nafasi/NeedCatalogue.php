@@ -54,7 +54,7 @@ class NeedCatalogue
                 $local = collect($line['by_county'])
                     ->first(fn ($entry, $name) => strcasecmp($name, trim((string) $county)) === 0);
                 $line = $local
-                    ? $local + ['label' => $line['label']]
+                    ? $local + ['label' => $line['label'], 'sw' => $line['sw']]
                     : config('nafasi.lines')[$line['fallback']];
             }
 
@@ -63,7 +63,7 @@ class NeedCatalogue
             }
 
             $lines[$line['number']] ??= [
-                'label' => $line['label'],
+                'label' => app()->getLocale() === 'sw' ? $line['sw'] : $line['label'],
                 'number' => (string) $line['number'],
                 'when' => $when,
                 'verified' => ! empty($line['verified_on']),

@@ -2,12 +2,12 @@
 
 namespace App\Nafasi\Models;
 
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
-use Stancl\Tenancy\Database\Concerns\CentralConnection;
 
 class StatusUpdate extends Model
 {
-    use CentralConnection;
+    use MassPrunable;
 
     public const AVAILABLE = 'available';
 
@@ -24,4 +24,10 @@ class StatusUpdate extends Model
     protected $fillable = ['provider_id', 'status', 'reported_at'];
 
     protected $casts = ['reported_at' => 'datetime'];
+
+    /** Old statuses have no use: only the last few hours matter. */
+    public function prunable()
+    {
+        return static::where('reported_at', '<', now()->subDays(30));
+    }
 }
