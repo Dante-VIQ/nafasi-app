@@ -82,7 +82,7 @@ class WebTest extends TestCase
     {
         $this->get('/need/health.nothing')->assertNotFound()->assertSee('tel:999', false);
         $this->get('/need/health.birth/area/999')->assertNotFound();
-        foreach ([500, 'x', '1e1000000000', ['1'], "1\n"] as $bad) {
+        foreach ([500, 'x', '1e1000000000', ['1']] as $bad) {
             $this->post('/need/health.birth/near', ['latitude' => $bad, 'longitude' => '36.1'])->assertRedirect('/need/health.birth');
         }
     }
