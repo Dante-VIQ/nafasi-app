@@ -12,6 +12,7 @@ Route::prefix('staff')->group(function () {
         Route::post('/login', [AccountController::class, 'login'])->middleware('throttle:20,1');
     });
 
+<<<<<<< HEAD
     // auth.session signs out other devices when a password changes.
     Route::middleware(['auth', 'auth.session'])->group(function () {
         Route::get('/', [StatusController::class, 'home'])->name('staff.home');
@@ -37,4 +38,67 @@ Route::prefix('staff')->group(function () {
             Route::get('/gaps', [AdminController::class, 'gaps'])->name('gaps');
         });
     });
+=======
+Route::get('/search', \App\Livewire\GlobalSearch::class)->name('search');
+
+Route::middleware(['auth', '2fa'])->group(function () {
+    Route::get('/dashboard', function () {
+        $user = auth()->user();
+
+        if ($user->isPlatformOwner() || $user->hasRole('super-admin')) {
+            return redirect('/platform/dashboard');
+        }
+        if ($user->isVerificationPartner()) {
+            return redirect('/verification/queue');
+        }
+        if ($user->isTenantAdmin()) {
+            return redirect('/tenant/dashboard');
+        }
+        if ($user->isFacilityStaff()) {
+            return redirect('/facility/dashboard');
+        }
+        if ($user->isCoordinator()) {
+            return redirect('/coordinator/dashboard');
+        }
+
+        return redirect('/');
+    })->name('dashboard');
+});
+// ============================================
+// PUBLIC — No Authentication
+// ============================================
+Route::post('/ussd', [UssdController::class, 'handle'])->name('ussd.handle');
+Route::post('/sms/webhook', [SmsWebhookController::class, 'handle'])->name('sms.webhook');
+
+Route::get('/', LandingPage::class)
+    ->middleware([InitializePublicTenant::class])
+    ->name('home');
+
+Route::get('/about', AboutPage::class)->name('about');
+Route::get('/privacy', PrivacyPolicy::class)->name('privacy');
+Route::get('/terms', TermsOfService::class)->name('terms');
+Route::get('/find-help', LandingPage::class)->name('find-help');
+Route::get('/offline', fn () => view('offline'))->name('offline');
+
+// Crisis & Reporting (public, anonymous)
+Route::get('/crisis-chat', CrisisChat::class)->name('crisis.chat');
+Route::get('/report/anonymous', AnonymousReportForm::class)->name('report.anonymous');
+Route::get('/emergency', EmergencyDispatchForm::class)->name('emergency.dispatch');
+
+// ============================================
+// CENTRAL ROUTES (Platform Owner, Super Admin, Verification Partner)
+// These routes do NOT use tenant switching.
+// ============================================
+// foreach (config('tenancy.central_domains') as $domain) {
+//     Route::domain($domain)->middleware(['auth'])->group(function () {
+Route::middleware(['auth'])->group(function () {
+
+    // Profile (available to all authenticated users)
+    Route::get('/profile', ProfilePage::class)->name('profile');
+    Route::get('/profile/security', ProfilePage::class)->name('profile.security');
+
+
+
+
+>>>>>>> 3a2566b (nafasi phase 1 fix)
 });
