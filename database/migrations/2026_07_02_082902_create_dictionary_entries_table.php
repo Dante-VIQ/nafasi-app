@@ -30,7 +30,11 @@ return new class extends Migration
 
             $table->index('word_normalized');
             $table->index('language');
-            $table->fullText(['word', 'definition']);
+
+            // SQLite (local setup and tests) has no full-text indexes.
+            if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+                $table->fullText(['word', 'definition']);
+            }
         });
     }
 

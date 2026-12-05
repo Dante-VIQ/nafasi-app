@@ -1,0 +1,6 @@
+code,name,type,county,latitude,longitude,phone,landmark,capabilities,does_not_handle,payment,covers,open_24h,opens_at,closes_at,verified_on,overflow_code
+demo-hosp,DEMO Hospital,hospital,Nakuru,-0.3050,36.0850,0000000000,Demo landmark,emergency_department|delivery|c_section|child_outpatient,,sha|cash,,1,,,2026-12-01,
+demo-hc,DEMO Health Centre,health_centre,Nakuru,-0.3020,36.0820,0000000000,,delivery|child_outpatient,,sha,,0,08:00,17:00,2026-12-01,demo-hosp
+demo-chem,DEMO Pharmacy,pharmacy,Nakuru,-0.3010,36.0810,0000000000,,pharmacy,,cash|mpesa,,0,08:00,20:00,2026-12-01,
+demo-fire,DEMO Fire Station,fire_station,Nakuru,-0.3100,36.0900,0000000000,,structural_fire|bush_fire|auto_extrication,,,DEMO Area A|DEMO Area B,1,,,2026-12-01,
+demo-police,DEMO Police Post,police_station,Nakuru,-0.3550,36.1450,0000000000,,police_response|gbv_desk,,,DEMO Area B,1,,,2026-12-01,
