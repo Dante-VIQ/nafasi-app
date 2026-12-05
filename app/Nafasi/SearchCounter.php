@@ -40,6 +40,6 @@ class SearchCounter
 
     private function table()
     {
-        return DB::connection(config('tenancy.database.central_connection'))->table('nf_search_counts');
+        return DB::table('nf_search_counts');
     }
 }

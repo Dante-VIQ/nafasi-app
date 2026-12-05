@@ -5,13 +5,10 @@ namespace App\Nafasi\Models;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
-use Stancl\Tenancy\Database\Concerns\CentralConnection;
 
 /** Anyone who can help: a health facility, pharmacy, fire station, police post. */
 class Provider extends Model
 {
-    use CentralConnection;
-
     protected $table = 'nf_providers';
 
     protected $fillable = [

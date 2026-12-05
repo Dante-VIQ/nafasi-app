@@ -39,6 +39,18 @@ class NafasiCheckRelease extends Command
             $problems[] = 'No verified provider loaded';
         }
 
+        if (config('app.debug')) {
+            $problems[] = 'APP_DEBUG is on: errors would show internals to the public';
+        }
+
+        if (! str_starts_with((string) config('app.url'), 'https://')) {
+            $problems[] = 'APP_URL is not https: location sharing and secure sign-in need it';
+        }
+
+        if (! config('session.secure')) {
+            $problems[] = 'SESSION_SECURE_COOKIE is not true';
+        }
+
         foreach ($problems as $problem) {
             $this->line("- {$problem}");
         }

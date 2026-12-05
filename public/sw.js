@@ -1,62 +1,29 @@
-const CACHE_NAME = 'nafasi-v2';
-const ASSETS_TO_CACHE = [
-    '/',
-    '/offline',
-    '/manifest.json',
-    '/build/assets/app-DDIM-JRk.css',   // adjust these paths to match your actual built assets
-    '/build/assets/app-CIomGrQN.js',
-    '/icons/icon-192x192.png',
-    '/icons/icon-512x512.png',
-];
+const CACHE = 'nafasi-v2';
+const SHELL = ['/', '/?lang=sw', '/offline', '/offline?lang=sw', '/app.css', '/app.js', '/icon.svg',
+  ...['health', 'fire', 'security'].flatMap((s) => [`/service/${s}`, `/service/${s}?lang=sw`])];
 
-// Install event – cache each file individually so one failure doesn't break everything
 self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => {
-            return Promise.allSettled(
-                ASSETS_TO_CACHE.map((url) =>
-                    cache.add(url).catch((err) => {
-                        console.warn('Failed to cache', url, err);
-                    })
-                )
-            );
-        })
-    );
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
-// Activate event – clean old caches
 self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys().then((keys) => {
-            return Promise.all(
-                keys.filter((key) => key !== CACHE_NAME)
-                    .map((key) => caches.delete(key))
-            );
-        }).then(() => self.clients.claim())
-    );
+  event.waitUntil(caches.keys()
+    .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+    .then(() => self.clients.claim()));
 });
 
-// Fetch event – network first, fallback to cache, then offline page
+// Network first. The saved copy is only for when there is no connection. Result pages are never
+// saved: an old status must not look current.
 self.addEventListener('fetch', (event) => {
-    // Skip Livewire and API requests
-    if (event.request.url.includes('/livewire/') ||
-        event.request.url.includes('/api/') ||
-        event.request.method !== 'GET') {
-        return;
-    }
+  const url = new URL(event.request.url);
+  if (event.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/staff')) return;
 
-    event.respondWith(
-        fetch(event.request)
-            .then((response) => {
-                // Cache a copy of the successful response
-                const clone = response.clone();
-                caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-                return response;
-            })
-            .catch(() => {
-                return caches.match(event.request).then((cached) => {
-                    return cached || caches.match('/offline');
-                });
-            })
-    );
+  event.respondWith(fetch(event.request).then((response) => {
+    if (response.ok && !url.pathname.includes('/area/')) {
+      const copy = response.clone();
+      caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+    }
+    return response;
+  }).catch(async () => (await caches.match(event.request))
+    || caches.match(url.searchParams.get('lang') === 'sw' ? '/offline?lang=sw' : '/offline')));
 });

@@ -29,12 +29,12 @@ return [
     'sw_reviewed' => false,
 
     'lines' => [
-        '922' => ['label' => 'Medical emergency', 'number' => '922', 'verified_on' => null],
-        '999' => ['label' => 'Police emergency', 'number' => '999', 'verified_on' => null],
-        '1195' => ['label' => 'Gender violence helpline', 'number' => '1195', 'verified_on' => null],
-        '116' => ['label' => 'Child helpline', 'number' => '116', 'verified_on' => null],
+        '922' => ['label' => 'Medical emergency', 'sw' => 'Dharura ya kiafya', 'number' => '922', 'verified_on' => null],
+        '999' => ['label' => 'Police emergency', 'sw' => 'Dharura ya polisi', 'number' => '999', 'verified_on' => null],
+        '1195' => ['label' => 'Gender violence helpline', 'sw' => 'Msaada wa ukatili wa kijinsia', 'number' => '1195', 'verified_on' => null],
+        '116' => ['label' => 'Child helpline', 'sw' => 'Msaada kwa watoto', 'number' => '116', 'verified_on' => null],
         'county_fire' => [
-            'label' => 'County fire line',
+            'label' => 'County fire line', 'sw' => 'Zimamoto ya kaunti',
             'by_county' => [
                 'Nakuru' => ['number' => '0800724138', 'verified_on' => null],
             ],
@@ -42,7 +42,7 @@ return [
             'fallback' => '999',
         ],
         // No helpline has been verified yet. Add the number once one has.
-        'crisis_helpline' => ['label' => 'Counselling helpline', 'number' => null, 'verified_on' => null],
+        'crisis_helpline' => ['label' => 'Counselling helpline', 'sw' => 'Msaada wa ushauri', 'number' => null, 'verified_on' => null],
     ],
 
     'capabilities' => [
@@ -100,8 +100,12 @@ return [
             'lines' => ['county_fire' => 'always'], 'requires_any' => ['bush_fire'], 'nearest_first' => true, 'coverage_first' => true,
         ],
         'fire.trapped' => [
-            'service' => 'fire', 'label' => 'Trapped or drowning', 'sw' => 'Mtu amekwama au anazama',
-            'lines' => ['county_fire' => 'always', '922' => 'always'], 'requires_any' => ['auto_extrication', 'water_rescue'], 'nearest_first' => true, 'coverage_first' => true,
+            'service' => 'fire', 'label' => 'Someone is trapped', 'sw' => 'Mtu amekwama',
+            'lines' => ['county_fire' => 'always', '922' => 'always'], 'requires_any' => ['auto_extrication'], 'nearest_first' => true, 'coverage_first' => true,
+        ],
+        'fire.drowning' => [
+            'service' => 'fire', 'label' => 'Someone is drowning', 'sw' => 'Mtu anazama',
+            'lines' => ['county_fire' => 'always', '922' => 'always'], 'requires_any' => ['water_rescue'], 'nearest_first' => true, 'coverage_first' => true,
         ],
         'security.danger_now' => [
             'service' => 'security', 'label' => 'I am in danger now', 'sw' => 'Niko hatarini sasa',
