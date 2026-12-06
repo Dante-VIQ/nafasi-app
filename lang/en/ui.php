@@ -28,6 +28,7 @@ return [
     'confirm' => 'Things change quickly. Call before you travel.',
     'offline_title' => 'You are offline',
     'offline_note' => 'Searching needs a connection. These numbers work by phone call.',
+    'staff' => 'Staff sign in',
     'privacy' => 'No account. We do not save your name, number or location.',
     'status' => [
         'available' => 'Can receive',
