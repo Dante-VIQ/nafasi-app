@@ -33,6 +33,16 @@ class Provider extends Model
         return $this->belongsToMany(Area::class, 'nf_area_provider', 'provider_id', 'area_id');
     }
 
+    public function statusUpdates()
+    {
+        return $this->hasMany(StatusUpdate::class);
+    }
+
+    public function statusSenders()
+    {
+        return $this->hasMany(StatusSender::class);
+    }
+
     public function latestStatus()
     {
         return $this->hasOne(StatusUpdate::class, 'provider_id')->ofMany(['reported_at' => 'max', 'id' => 'max']);

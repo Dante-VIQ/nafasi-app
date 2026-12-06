@@ -45,6 +45,9 @@ return [
         'crisis_helpline' => ['label' => 'Counselling helpline', 'sw' => 'Msaada wa ushauri', 'number' => null, 'verified_on' => null],
     ],
 
+    // Incoming SMS status updates. Off until NAFASI_SMS_SECRET (24+ random characters) is set.
+    'sms' => ['secret' => env('NAFASI_SMS_SECRET')],
+
     'capabilities' => [
         'emergency_department', 'delivery', 'c_section', 'child_outpatient', 'antivenom',
         'pharmacy', 'mental_health', 'crisis_support',
