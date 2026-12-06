@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\FindController;
 use App\Http\Controllers\SmsController;
+use App\Http\Controllers\UssdController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [FindController::class, 'home'])->name('home');
@@ -12,3 +13,4 @@ Route::get('/need/{need}/area/{area}', [FindController::class, 'inArea'])->where
 // POST so that a person's coordinates never appear in an address or access log.
 Route::post('/need/{need}/near', [FindController::class, 'near'])->name('results.near');
 Route::post('/sms/in/{secret}', [SmsController::class, 'receive'])->middleware('throttle:300,1');
+Route::post('/ussd/{secret}', [UssdController::class, 'receive'])->middleware('throttle:600,1');

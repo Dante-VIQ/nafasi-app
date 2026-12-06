@@ -47,6 +47,7 @@ return [
 
     // Incoming SMS status updates. Off until NAFASI_SMS_SECRET (24+ random characters) is set.
     'sms' => ['secret' => env('NAFASI_SMS_SECRET')],
+    'ussd' => ['secret' => env('NAFASI_USSD_SECRET')],
 
     'capabilities' => [
         'emergency_department', 'delivery', 'c_section', 'child_outpatient', 'antivenom',
