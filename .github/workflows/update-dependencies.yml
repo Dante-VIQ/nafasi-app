@@ -1,5 +1,7 @@
 name: Update dependencies
-on: workflow_dispatch
+on:
+  push:
+    branches: [deps-update]
 permissions:
   contents: write
 jobs:
