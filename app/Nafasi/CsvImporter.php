@@ -4,6 +4,7 @@ namespace App\Nafasi;
 
 use App\Nafasi\Models\Area;
 use App\Nafasi\Models\Provider;
+use App\Nafasi\Models\StatusSender;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use RuntimeException;
@@ -85,6 +86,21 @@ class CsvImporter
                         ?? throw new RuntimeException("Row {$line}: unknown area [{$name}] in {$row['county']}. Import areas first.");
                 }
                 $provider->coverageAreas()->sync($areaIds);
+
+                $phones = [];
+                foreach ($this->list($row['status_phones'] ?? '') as $raw) {
+                    $phones[] = PhoneNumber::normalize($raw) ?? throw new RuntimeException("Row {$line}: bad status phone [{$raw}].");
+                }
+                $taken = StatusSender::whereIn('phone', $phones)->where('provider_id', '!=', $provider->id)->value('phone');
+                if ($taken) {
+                    throw new RuntimeException("Row {$line}: status phone {$taken} already belongs to another provider.");
+                }
+                if (isset($row['status_phones'])) {
+                    StatusSender::where('provider_id', $provider->id)->delete();
+                    foreach (array_unique($phones) as $phone) {
+                        StatusSender::create(['provider_id' => $provider->id, 'phone' => $phone]);
+                    }
+                }
 
                 $imported[$line] = [$provider, $row['overflow_code']];
             }

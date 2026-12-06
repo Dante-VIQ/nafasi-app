@@ -53,9 +53,17 @@ git add composer.lock && git commit -m "Update dependencies"
 - An **administrator** adds providers, verifies them, creates and removes sign-ins and reads the gap list.
 - A **provider** sign-in can only send its own status: can receive, busy, cannot receive.
 
+## SMS and USSD (Africa's Talking)
+
+Both are off until a secret is set in `.env` (24+ random characters each, for example
+`php -r "echo bin2hex(random_bytes(16));"`): `NAFASI_SMS_SECRET` and `NAFASI_USSD_SECRET`.
+
+- **USSD:** set the callback URL to `https://your-domain/ussd/<NAFASI_USSD_SECRET>`. It keeps nothing, and never reads the caller's number. Test in their simulator first.
+- **SMS status:** set the incoming-message callback to `https://your-domain/sms/in/<NAFASI_SMS_SECRET>`. Only phones registered on a provider can change its status, by texting 1, 2 or 3. No reply is sent back.
+
 ## Not built yet
 
-Status by SMS, USSD, SMS sent by the server, two-step sign-in for administrators.
+SMS sent by the server (confirmations, "Send to my phone"), two-step sign-in for administrators.
 
 ## History
 

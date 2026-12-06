@@ -165,7 +165,7 @@ class WebTest extends TestCase
         $this->put("/staff/providers/{$provider->id}", $this->form($provider, ['landmark' => 'Blue gate']))->assertSessionHasNoErrors();
         $this->assertNotNull($provider->fresh()->verified_on, 'a landmark edit keeps verification');
 
-        $this->put("/staff/providers/{$provider->id}", $this->form($provider, ['phone' => '0711 111111', 'verified_on' => '2020-01-01']));
+        $this->put("/staff/providers/{$provider->id}", $this->form($provider, ['phone' => '0711 111111', 'verified_on' => '2020-01-01']))->assertSessionHasNoErrors();
         $this->assertNull($provider->fresh()->verified_on, 'a new number must be checked');
 
         $this->post("/staff/providers/{$provider->id}/verify");
@@ -224,5 +224,74 @@ class WebTest extends TestCase
         $provider->reportStatus('busy');
         $this->artisan('model:prune', ['--model' => [StatusUpdate::class]])->assertSuccessful();
         $this->assertSame(1, StatusUpdate::count());
+    }
+
+    public function test_phone_numbers_are_normalised(): void
+    {
+        foreach (['0712 345678', '+254712345678', '254712345678', '712345678', '0112345678'] as $raw) {
+            $this->assertStringStartsWith('+254', \App\Nafasi\PhoneNumber::normalize($raw), $raw);
+        }
+        foreach (['0212345678', '12345', '+1 555 555 5555', 'abc', '', null, '07123456789'] as $raw) {
+            $this->assertNull(\App\Nafasi\PhoneNumber::normalize($raw), (string) $raw);
+        }
+    }
+
+    public function test_sms_status_updates(): void
+    {
+        $secret = str_repeat('s3cr3t', 5);
+        config(['nafasi.sms.secret' => $secret]);
+        $provider = $this->provider();
+        $other = $this->provider();
+        $provider->statusSenders()->create(['phone' => '+254712345678']);
+
+        $this->post('/sms/in/wrong', ['from' => '+254712345678', 'text' => '3'])->assertNotFound();
+        $this->post("/sms/in/{$secret}", ['from' => '+254799999999', 'text' => '3'])->assertOk(); // stranger: ignored
+        $this->post("/sms/in/{$secret}", ['from' => '+254712345678', 'text' => 'hello'])->assertOk(); // not a status
+        $this->assertSame(0, StatusUpdate::count());
+
+        $this->post("/sms/in/{$secret}", ['from' => '+254712345678', 'text' => ' 3. thanks'])->assertOk();
+        $this->assertSame([$provider->id, 'cannot_receive'], [StatusUpdate::first()->provider_id, StatusUpdate::first()->status]);
+        $this->assertSame(0, $other->statusUpdates()->count());
+
+        config(['nafasi.sms.secret' => null]);
+        $this->post('/sms/in/', ['from' => '+254712345678', 'text' => '1'])->assertNotFound();
+        $this->post('/sms/in/x', ['from' => '+254712345678', 'text' => '1'])->assertNotFound(); // switched off
+    }
+
+    public function test_sms_senders_are_set_by_admin_and_cannot_be_shared(): void
+    {
+        $a = $this->provider();
+        $b = $this->provider();
+        $this->actingAs($this->user('admin'));
+
+        $this->put("/staff/providers/{$a->id}", $this->form($a, ['status_phones' => '0712 345678, 0722 000111']))->assertSessionHasNoErrors();
+        $this->assertEqualsCanonicalizing(['+254712345678', '+254722000111'], $a->statusSenders()->pluck('phone')->all());
+        $this->get("/staff/providers/{$a->id}")->assertSee('+254712345678');
+        $this->put("/staff/providers/{$b->id}", $this->form($b, ['status_phones' => '+254712345678']))->assertSessionHasErrors('status_phones');
+        $this->put("/staff/providers/{$b->id}", $this->form($b, ['status_phones' => 'not a phone']))->assertSessionHasErrors('status_phones');
+    }
+
+    public function test_import_reads_status_phones(): void
+    {
+        $head = 'code,name,type,county,latitude,longitude,phone,landmark,capabilities,does_not_handle,payment,covers,open_24h,opens_at,closes_at,verified_on,overflow_code,status_phones';
+        $row = fn ($code, $phones) => "{$code},Clinic {$code},health_centre,Nakuru,-0.3,36.1,0700000000,,delivery,,sha,,1,,,,,{$phones}";
+        $write = function (array $rows) use ($head) {
+            $path = tempnam(sys_get_temp_dir(), 'csv');
+            file_put_contents($path, implode("\n", [$head, ...$rows]));
+
+            return $path;
+        };
+
+        (new \App\Nafasi\CsvImporter)->providers($write([$row('a', '0712 345678|0722000111')]));
+        $this->assertEqualsCanonicalizing(['+254712345678', '+254722000111'], Provider::firstWhere('code', 'a')->statusSenders()->pluck('phone')->all());
+
+        foreach ([$row('b', '0712345678'), $row('b', 'nope')] as $bad) {
+            try {
+                (new \App\Nafasi\CsvImporter)->providers($write([$bad]));
+                $this->fail('should be rejected');
+            } catch (\RuntimeException $e) {
+                $this->assertNull(Provider::firstWhere('code', 'b'));
+            }
+        }
     }
 }

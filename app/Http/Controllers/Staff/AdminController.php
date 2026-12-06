@@ -6,7 +6,9 @@ use App\Models\User;
 use App\Nafasi\Coordinate;
 use App\Nafasi\Models\Area;
 use App\Nafasi\Models\Provider;
+use App\Nafasi\Models\StatusSender;
 use App\Nafasi\Models\StatusUpdate;
+use App\Nafasi\PhoneNumber;
 use App\Nafasi\NeedCatalogue;
 use App\Nafasi\ProviderRules;
 use App\Nafasi\SearchCounter;
@@ -14,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class AdminController
 {
@@ -129,6 +132,7 @@ class AdminController
             'areas' => Area::orderBy('county')->orderBy('name')->get(),
             'others' => Provider::whereKeyNot($provider->id ?? 0)->orderBy('name')->get(),
             'covered' => $provider->exists ? $provider->coverageAreas->pluck('id')->all() : [],
+            'senders' => $provider->exists ? $provider->statusSenders->pluck('phone')->implode(', ') : '',
             'users' => $provider->exists ? User::where('provider_id', $provider->id)->orderBy('email')->get() : collect(),
         ]);
     }
@@ -146,6 +150,19 @@ class AdminController
         ];
 
         $data = $request->validate($rules);
+
+        $phones = [];
+        foreach (preg_split('/[|,;\n]/', (string) $request->input('status_phones')) as $raw) {
+            if (trim($raw) === '') {
+                continue;
+            }
+            $phones[] = PhoneNumber::normalize($raw) ?? throw ValidationException::withMessages(['status_phones' => "“{$raw}” is not a Kenyan mobile number."]);
+        }
+        $phones = array_values(array_unique($phones));
+        if ($taken = StatusSender::whereIn('phone', $phones)->where('provider_id', '!=', $provider->id ?? 0)->value('phone')) {
+            throw ValidationException::withMessages(['status_phones' => "{$taken} already belongs to another provider."]);
+        }
+
         $open24 = $request->boolean('open_24h');
 
         $provider->fill([
@@ -166,9 +183,13 @@ class AdminController
             $provider->verified_on = null;
         }
 
-        DB::transaction(function () use ($provider, $data) {
+        DB::transaction(function () use ($provider, $data, $phones) {
             $provider->save();
             $provider->coverageAreas()->sync($data['covers'] ?? []);
+            $provider->statusSenders()->delete();
+            foreach ($phones as $phone) {
+                $provider->statusSenders()->create(['phone' => $phone]);
+            }
         });
 
         return $provider;

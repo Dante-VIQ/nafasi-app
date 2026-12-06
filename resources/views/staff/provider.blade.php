@@ -43,6 +43,10 @@
     @endforeach
     </details>
 
+    <label for="status_phones">Phones that may send status by SMS (separate with commas)</label>
+    <input id="status_phones" name="status_phones" value="{{ old('status_phones', $senders) }}" placeholder="0712 345678, 0722 345678">
+    <p class="note">They text 1 (can receive), 2 (busy) or 3 (cannot receive) to the Nafasi number.</p>
+
     <label for="overflow">When they cannot receive, send people to</label>
     <select id="overflow" name="overflow_provider_id"><option value="">Nobody in particular</option>@foreach ($others as $o)<option value="{{ $o->id }}" @selected(old('overflow_provider_id', $provider->overflow_provider_id) == $o->id)>{{ $o->name }}</option>@endforeach</select>
     <label class="check"><input type="checkbox" name="is_active" value="1" @checked($sent ? old('is_active') : $provider->is_active)>Active</label>

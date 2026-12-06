@@ -17,6 +17,6 @@
     <a href="{{ $here }}{{ app()->getLocale() === 'sw' ? '' : '?lang=sw' }}">{{ app()->getLocale() === 'sw' ? 'English' : 'Kiswahili' }}</a>
 </header>
 <main>@yield('content')</main>
-<footer>{{ __('ui.privacy') }}</footer>
+<footer>{{ __('ui.privacy') }} · <a href="{{ route('login') }}" rel="nofollow">{{ __('ui.staff') }}</a></footer>
 </body>
 </html>

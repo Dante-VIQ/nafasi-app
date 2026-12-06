@@ -28,6 +28,7 @@ return [
     'confirm' => 'Hali hubadilika haraka. Piga simu kabla ya kusafiri.',
     'offline_title' => 'Huna mtandao',
     'offline_note' => 'Kutafuta kunahitaji mtandao. Nambari hizi zinafanya kazi kwa kupiga simu.',
+    'staff' => 'Wafanyakazi',
     'privacy' => 'Hakuna akaunti. Hatuhifadhi jina, nambari wala mahali ulipo.',
     'status' => [
         'available' => 'Wanapokea',
