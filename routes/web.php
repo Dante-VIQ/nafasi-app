@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Staff\AccountController;
 use App\Http\Controllers\Staff\AdminController;
+use App\Http\Controllers\Staff\FacilityController;
 use App\Http\Controllers\Staff\StatusController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +20,14 @@ Route::prefix('staff')->group(function () {
         Route::get('/password', [AccountController::class, 'showPassword'])->name('staff.password');
         Route::put('/password', [AccountController::class, 'updatePassword'])->middleware('throttle:6,1');
         Route::post('/logout', [AccountController::class, 'logout'])->name('staff.logout');
+
+        Route::middleware('facility')->prefix('facility')->name('facility.')->group(function () {
+            Route::get('/', [FacilityController::class, 'edit'])->name('edit');
+            Route::put('/', [FacilityController::class, 'update'])->name('update');
+            Route::post('/users', [FacilityController::class, 'addUser'])->middleware('throttle:10,1')->name('users.store');
+            Route::post('/users/{user}/password', [FacilityController::class, 'resetUser'])->name('users.reset');
+            Route::delete('/users/{user}', [FacilityController::class, 'removeUser'])->name('users.destroy');
+        });
 
         Route::middleware('admin')->name('admin.')->group(function () {
             Route::get('/providers', [AdminController::class, 'providers'])->name('providers');

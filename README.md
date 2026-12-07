@@ -51,7 +51,10 @@ git add composer.lock && git commit -m "Update dependencies"
 ## Staff
 
 - An **administrator** adds providers, verifies them, creates and removes sign-ins and reads the gap list.
-- A **provider** sign-in can only send its own status: can receive, busy, cannot receive.
+- A **facility administrator** (one per facility, made by the administrator) keeps their phone, location, abilities, hours and
+  SMS phones current and adds or removes their own staff. Changing the phone, location or abilities hides the listing until
+  an administrator checks it again.
+- A **provider** (staff) sign-in can only send its own status: can receive, busy, cannot receive.
 
 ## SMS and USSD (Africa's Talking)
 

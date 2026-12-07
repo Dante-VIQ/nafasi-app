@@ -185,7 +185,8 @@ class WebTest extends TestCase
         $admin = $this->user('admin');
         $this->actingAs($admin);
 
-        $this->post("/staff/providers/{$provider->id}/users", ['name' => 'Nurse', 'email' => 'Nurse@Example.test', 'role' => 'admin']);
+        $this->post("/staff/providers/{$provider->id}/users", ['name' => 'Nurse', 'email' => 'Nurse@Example.test', 'role' => 'admin'])->assertSessionHasErrors('role');
+        $this->post("/staff/providers/{$provider->id}/users", ['name' => 'Nurse', 'email' => 'Nurse@Example.test']);
         $user = User::where('email', 'nurse@example.test')->firstOrFail();
         $this->assertSame('provider', $user->role);
         $this->assertTrue(Hash::check(session('password'), $user->password));

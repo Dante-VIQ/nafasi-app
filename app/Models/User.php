@@ -20,6 +20,11 @@ class User extends Authenticatable
         return $this->belongsTo(Provider::class);
     }
 
+    public function isFacilityAdmin(): bool
+    {
+        return $this->role === 'facility_admin' && $this->provider_id !== null;
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

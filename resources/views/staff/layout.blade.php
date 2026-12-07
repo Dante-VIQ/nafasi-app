@@ -16,6 +16,7 @@
             <a href="{{ route('admin.areas') }}">Areas</a>
             <a href="{{ route('admin.gaps') }}">Gaps</a>
         @endif
+        @if (auth()->user()->isFacilityAdmin())<a href="{{ route('facility.edit') }}">Our details</a>@endif
         <a href="{{ route('staff.password') }}">Password</a>
         <form method="post" action="{{ route('staff.logout') }}">@csrf<button class="link">Sign out</button></form>
     </nav>
