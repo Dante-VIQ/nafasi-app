@@ -64,6 +64,16 @@ Both are off until a secret is set in `.env` (24+ random characters each, for ex
 - **USSD:** set the callback URL to `https://your-domain/ussd/<NAFASI_USSD_SECRET>`. It keeps nothing, and never reads the caller's number. Test in their simulator first.
 - **SMS status:** set the incoming-message callback to `https://your-domain/sms/in/<NAFASI_SMS_SECRET>`. Only phones registered on a provider can change its status, by texting 1, 2 or 3. No reply is sent back.
 
+## Poster and "did they help?"
+
+- `/poster` is a printable A4 page (English and Kiswahili) with the site's QR code, the USSD code and 922 / 999.
+  Set `NAFASI_USSD_CODE` (for example `*384*123#`) and `APP_URL` first, then open it and print. The QR is drawn in the
+  browser with the MIT-licensed `qrcode-generator` kept in `public/vendor/`.
+- Every result card has an anonymous "Did they help?" tap: helped, not really, turned away. Only daily counts per provider are
+  kept. They never change who is ranked first. Three "turned away" answers in 14 days flag the provider on the admin list.
+  Answers are limited to 20 per visitor per hour.
+- Listings waiting for verification (new, or after a critical change) are listed in a banner on the admin provider page.
+
 ## Not built yet
 
 SMS sent by the server (confirmations, "Send to my phone"), two-step sign-in for administrators.

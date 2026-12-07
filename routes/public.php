@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\FindController;
 use App\Http\Controllers\SmsController;
 use App\Http\Controllers\UssdController;
@@ -14,3 +15,5 @@ Route::get('/need/{need}/area/{area}', [FindController::class, 'inArea'])->where
 Route::post('/need/{need}/near', [FindController::class, 'near'])->name('results.near');
 Route::post('/sms/in/{secret}', [SmsController::class, 'receive'])->middleware('throttle:300,1');
 Route::post('/ussd/{secret}', [UssdController::class, 'receive'])->middleware('throttle:600,1');
+Route::post('/feedback', [FeedbackController::class, 'store'])->middleware('throttle:60,1')->name('feedback');
+Route::get('/poster', [FindController::class, 'poster'])->name('poster');

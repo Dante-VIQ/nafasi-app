@@ -31,6 +31,15 @@
             <a href="https://wa.me/?text={{ rawurlencode($share.' '.$map) }}" rel="noopener noreferrer" target="_blank">WhatsApp</a>
             <a href="sms:?body={{ rawurlencode($share) }}">SMS</a>
         </div>
+        <details class="fb">
+            <summary>{{ __('ui.helped_q') }}</summary>
+            <form method="post" action="{{ page('feedback') }}">
+                <input type="hidden" name="provider" value="{{ $m['id'] }}">
+                <button name="outcome" value="helped">{{ __('ui.helped') }}</button>
+                <button name="outcome" value="not_helped">{{ __('ui.not_helped') }}</button>
+                <button name="outcome" value="turned_away">{{ __('ui.turned_away') }}</button>
+            </form>
+        </details>
         <p class="note">{{ __('ui.verified_on', ['date' => $m['verified_on']]) }}</p>
     </article>
 @endforeach

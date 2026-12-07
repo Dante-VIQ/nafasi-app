@@ -25,6 +25,18 @@ class FindController
         return view('public.home');
     }
 
+    public function poster()
+    {
+        $url = rtrim((string) config('app.url'), '/');
+        $code = (string) config('nafasi.ussd.code');
+
+        return view('public.poster', [
+            'url' => $url,
+            'display' => preg_replace('#^https?://#', '', $url),
+            'ussd' => preg_match('/^\*\d+(\*\d+)*#$/', $code) ? $code : null,
+        ]);
+    }
+
     public function offline()
     {
         return view('public.offline', ['needs' => $this->catalogue->all()]);

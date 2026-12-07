@@ -9,6 +9,7 @@ use App\Nafasi\Models\Provider;
 use App\Nafasi\Models\StatusUpdate;
 use App\Nafasi\StatusPhones;
 use App\Nafasi\NeedCatalogue;
+use App\Nafasi\Outcomes;
 use App\Nafasi\ProviderRules;
 use App\Nafasi\SearchCounter;
 use Illuminate\Http\Request;
@@ -21,9 +22,16 @@ class AdminController
     /** Changing any of these means the details must be checked again. */
     private const REVERIFY = ['type', 'county', 'latitude', 'longitude', 'phone', 'capabilities'];
 
-    public function providers()
+    public function providers(Outcomes $outcomes)
     {
-        return view('staff.providers', ['providers' => Provider::with('latestStatus')->orderBy('county')->orderBy('name')->get()]);
+        $providers = Provider::with('latestStatus')->orderBy('county')->orderBy('name')->get();
+
+        return view('staff.providers', [
+            'providers' => $providers,
+            'outcomes' => $outcomes->recent(),
+            // Active listings the public cannot see yet: new ones, or ones that changed a critical detail.
+            'waiting' => $providers->filter(fn ($p) => $p->is_active && ! $p->verified_on),
+        ]);
     }
 
     public function create()

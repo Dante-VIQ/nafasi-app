@@ -128,6 +128,7 @@ class Matcher
         $p = $c['provider'];
 
         return [
+            'id' => $p->id,
             'code' => $p->code,
             'name' => $p->name,
             'phone' => $p->phone,

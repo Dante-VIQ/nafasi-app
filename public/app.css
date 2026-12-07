@@ -28,3 +28,11 @@ input[type=checkbox]{width:auto;margin-right:8px}.check{display:block;font-weigh
 button.link{background:none;border:0;padding:0;color:var(--brand);font:inherit;text-decoration:underline;cursor:pointer}
 .actions form{flex:1;display:flex;margin:0}.actions form button{width:100%}
 .secret{font-family:ui-monospace,monospace;user-select:all}summary{cursor:pointer;font-weight:600;margin:12px 0}
+.poster .sheet{max-width:620px;margin:0 auto;padding:24px 16px;text-align:center}
+.poster h1{font-size:3rem;margin:0}.poster .big{font-size:1.7rem;font-weight:800;line-height:1.2}.poster .big span,.poster .steps span{display:block;font-weight:600;color:var(--muted)}
+.poster .steps{font-size:1.2rem}.poster .code{font-size:3rem;font-weight:800;margin:.2em 0;letter-spacing:.05em}
+.poster .qr{width:260px;height:260px;margin:12px auto;background:#fff;padding:8px;border-radius:8px}.poster .qr svg{width:100%;height:100%;display:block}
+.poster .url{font-weight:700;word-break:break-all}.poster .line{text-align:left}
+@media print{body.poster{background:#fff;color:#000}.noprint{display:none}.poster .line.urgent{background:#fff;color:#000;border-color:#000}.poster .note,.poster .big span,.poster .steps span{color:#333}}
+.fb summary{font-weight:600;margin:8px 0}.fb form{display:flex;gap:8px;flex-wrap:wrap}.fb button{flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--fg);font:600 .95rem system-ui,sans-serif;cursor:pointer}
+.flag{color:var(--red);font-weight:700}
