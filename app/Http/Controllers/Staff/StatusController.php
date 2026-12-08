@@ -20,6 +20,10 @@ class StatusController
             return redirect()->route('dispatch.board');
         }
 
+        if ($user->isOfficer()) {
+            return redirect()->route('missing.index');
+        }
+
         return view('staff.status', ['provider' => $user->provider?->load('latestStatus')]);
     }
 

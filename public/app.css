@@ -38,3 +38,5 @@ button.link{background:none;border:0;padding:0;color:var(--brand);font:inherit;t
 .flag{color:var(--red);font-weight:700}
 .card.muted{opacity:.65}small{font-weight:400}
 .center{text-align:center;border-left-width:1px}a.linkcard{display:block;text-decoration:none;color:inherit}
+
+.mphoto{display:block;max-width:100%;height:auto;max-height:420px;border-radius:8px;margin:.5rem 0}

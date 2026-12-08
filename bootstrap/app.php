@@ -21,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustHosts();
         $middleware->append(SecurityHeaders::class);
-        $middleware->alias(['admin' => EnsureAdmin::class, 'facility' => EnsureFacilityAdmin::class, 'dispatch' => EnsureDispatcher::class]);
+        $middleware->alias(['admin' => EnsureAdmin::class, 'facility' => EnsureFacilityAdmin::class, 'dispatch' => EnsureDispatcher::class, 'officer' => \App\Http\Middleware\EnsureOfficer::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('staff.home'));
     })

@@ -27,6 +27,10 @@ class SecurityHeaders
             $headers['Cache-Control'] = 'no-store, private';
         }
 
+        if ($request->is('missing', 'missing/*')) {
+            $headers['X-Robots-Tag'] = 'noindex';
+        }
+
         foreach ($headers as $name => $value) {
             $response->headers->set($name, $value);
         }

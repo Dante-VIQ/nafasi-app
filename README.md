@@ -105,3 +105,11 @@ Set `NAFASI_ALERTS=true`, `NAFASI_SMS_DRIVER=africastalking`, `AT_USERNAME`, `AT
 A caller who asks for help gives a phone number and a place. Nafasi texts the nearest capable stations that have a duty phone, three at a time. Stations reply `YES CODE`, `NO CODE` or `FALSE CODE`. A NO or three minutes of silence moves on to the next stations. The caller is texted once, when the first station says YES. Dispatchers see every public request with the number, who was texted and who answered.
 
 Privacy: the caller's number is sent to the alerted stations, stored encrypted, and deleted 24 hours later. Exact places are cleared after 7 days and incidents after 90. Per-visitor, per-number and all-callers hourly limits apply. Duty phones are the same numbers that can text status updates.
+
+## Missing child alerts (off by default)
+
+Set `NAFASI_MISSING=true`. An admin creates officer sign-ins (Staff > Officers) only after checking the person's ID and agency. Only police and child-protection officers can issue an alert, and each sees only their own.
+
+The public sees active alerts at `/missing` (not indexed by search engines) and can send an anonymous sighting: place, time, short note. No name, number, IP or location is stored. Only the issuing officer reads sightings, and is texted at most every ten minutes per case. A picture or description of a person police want to speak to is shown only if the officer marks it authorised, and the page never calls them a suspect.
+
+Retention: photos are re-encoded (location data dropped). Marking a child found, withdrawing, or the alert lapsing (14 days, extendable to 30) deletes the name, description, photos and sightings immediately. A bare record is kept 90 days for statistics. Review with a data-protection adviser before going live: a child's photo is sensitive personal data.

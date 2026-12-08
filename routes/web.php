@@ -4,6 +4,7 @@ use App\Http\Controllers\Staff\AccountController;
 use App\Http\Controllers\Staff\AdminController;
 use App\Http\Controllers\Staff\DispatchController;
 use App\Http\Controllers\Staff\FacilityController;
+use App\Http\Controllers\Staff\MissingController;
 use App\Http\Controllers\Staff\UnitController;
 use App\Http\Controllers\Staff\StatusController;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +23,16 @@ Route::prefix('staff')->group(function () {
         Route::get('/password', [AccountController::class, 'showPassword'])->name('staff.password');
         Route::put('/password', [AccountController::class, 'updatePassword'])->middleware('throttle:6,1');
         Route::post('/logout', [AccountController::class, 'logout'])->name('staff.logout');
+
+        Route::middleware('officer')->prefix('missing')->name('missing.')->group(function () {
+            Route::get('/', [MissingController::class, 'index'])->name('index');
+            Route::get('/new', [MissingController::class, 'create'])->name('create');
+            Route::post('/', [MissingController::class, 'store'])->middleware('throttle:10,1')->name('store');
+            Route::get('/{case}', [MissingController::class, 'show'])->whereNumber('case')->name('show');
+            Route::post('/{case}/extend', [MissingController::class, 'extend'])->name('extend');
+            Route::post('/{case}/close', [MissingController::class, 'close'])->name('close');
+            Route::delete('/{case}/sightings/{sighting}', [MissingController::class, 'deleteSighting'])->name('sightings.destroy');
+        });
 
         Route::middleware('dispatch')->prefix('dispatch')->name('dispatch.')->group(function () {
             Route::get('/', [DispatchController::class, 'board'])->name('board');
@@ -47,6 +58,8 @@ Route::prefix('staff')->group(function () {
         });
 
         Route::middleware('admin')->name('admin.')->group(function () {
+            Route::get('/officers', [AdminController::class, 'officers'])->name('officers');
+            Route::post('/officers', [AdminController::class, 'addOfficer'])->middleware('throttle:10,1')->name('officers.store');
             Route::get('/providers', [AdminController::class, 'providers'])->name('providers');
             Route::get('/providers/new', [AdminController::class, 'create'])->name('providers.create');
             Route::post('/providers', [AdminController::class, 'store'])->name('providers.store');

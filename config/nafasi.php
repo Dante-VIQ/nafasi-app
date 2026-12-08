@@ -56,6 +56,15 @@ return [
     ],
 
     // "Request help": text the nearest capable stations. Off until NAFASI_ALERTS=true.
+    'missing' => [
+        'enabled' => (bool) env('NAFASI_MISSING', false),
+        'default_days' => 14,     // an alert lapses by itself unless the officer extends it
+        'max_days' => 30,         // longest total life of one alert
+        'photo_kb' => 4096,
+        'closed_keep_days' => 90, // bare record (no names, photos or sightings) kept for statistics
+        'agencies' => ['police' => 'Police', 'child_protection' => 'Child protection officer'],
+    ],
+
     'alerts' => [
         'enabled' => (bool) env('NAFASI_ALERTS', false),
         'stations_per_round' => 3,
