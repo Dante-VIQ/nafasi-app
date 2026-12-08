@@ -17,7 +17,7 @@ class Matcher
     /**
      * @return array{need: string, lines: array, matches: list<array>, widened: bool}
      */
-    public function find(string $needKey, Location $location): array
+    public function find(string $needKey, Location $location, ?int $limit = null): array
     {
         $need = $this->catalogue->get($needKey);
         $now = now();
@@ -56,7 +56,7 @@ class Matcher
 
         $matches = $found
             ->sort(fn (array $a, array $b) => $this->rank($a, $need) <=> $this->rank($b, $need))
-            ->take(config('nafasi.max_results'))
+            ->take($limit ?? config('nafasi.max_results'))
             ->map(fn (array $c) => $this->present($c, $need))
             ->values()
             ->all();
@@ -128,6 +128,7 @@ class Matcher
         $p = $c['provider'];
 
         return [
+            'id' => $p->id,
             'code' => $p->code,
             'name' => $p->name,
             'phone' => $p->phone,

@@ -6,26 +6,32 @@ use App\Models\User;
 use App\Nafasi\Coordinate;
 use App\Nafasi\Models\Area;
 use App\Nafasi\Models\Provider;
-use App\Nafasi\Models\StatusSender;
 use App\Nafasi\Models\StatusUpdate;
-use App\Nafasi\PhoneNumber;
+use App\Nafasi\StatusPhones;
 use App\Nafasi\NeedCatalogue;
+use App\Nafasi\Outcomes;
 use App\Nafasi\ProviderRules;
 use App\Nafasi\SearchCounter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 
 class AdminController
 {
     /** Changing any of these means the details must be checked again. */
     private const REVERIFY = ['type', 'county', 'latitude', 'longitude', 'phone', 'capabilities'];
 
-    public function providers()
+    public function providers(Outcomes $outcomes)
     {
-        return view('staff.providers', ['providers' => Provider::with('latestStatus')->orderBy('county')->orderBy('name')->get()]);
+        $providers = Provider::with('latestStatus')->orderBy('county')->orderBy('name')->get();
+
+        return view('staff.providers', [
+            'providers' => $providers,
+            'outcomes' => $outcomes->recent(),
+            // Active listings the public cannot see yet: new ones, or ones that changed a critical detail.
+            'waiting' => $providers->filter(fn ($p) => $p->is_active && ! $p->verified_on),
+        ]);
     }
 
     public function create()
@@ -78,12 +84,31 @@ class AdminController
     public function addUser(Request $request, Provider $provider)
     {
         $request->merge(['email' => Str::lower((string) $request->input('email'))]);
-        $data = $request->validate(['name' => 'required|string|max:100', 'email' => 'required|email|max:150|unique:users']);
+        $data = $request->validate(['name' => 'required|string|max:100', 'email' => 'required|email|max:150|unique:users', 'role' => ['nullable', Rule::in(['provider', 'facility_admin', 'dispatcher'])]]);
+        $role = $data['role'] ?? 'provider';
+        unset($data['role']);
         $password = Str::password(16, symbols: false);
 
-        (new User)->forceFill($data + ['password' => $password, 'role' => 'provider', 'provider_id' => $provider->id])->save();
+        (new User)->forceFill($data + ['password' => $password, 'role' => $role, 'provider_id' => $provider->id])->save();
 
         return back()->with('done', "Sign-in created for {$data['email']}.")->with('password', $password);
+    }
+
+    public function officers()
+    {
+        return view('staff.officers', ['officers' => User::where('role', 'officer')->orderBy('name')->get(), 'agencies' => config('nafasi.missing.agencies')]);
+    }
+
+    /** Creating the sign-in is the verification: only do it after checking the person's ID and agency. */
+    public function addOfficer(Request $request)
+    {
+        $request->merge(['email' => Str::lower((string) $request->input('email'))]);
+        $data = $request->validate(['name' => 'required|string|max:100', 'email' => 'required|email|max:150|unique:users', 'agency' => ['required', Rule::in(array_keys(config('nafasi.missing.agencies')))]]);
+        $password = Str::password(16, symbols: false);
+
+        (new User)->forceFill($data + ['password' => $password, 'role' => 'officer'])->save();
+
+        return back()->with('done', "Officer sign-in created for {$data['email']}.")->with('password', $password);
     }
 
     public function resetUser(User $user)
@@ -151,17 +176,7 @@ class AdminController
 
         $data = $request->validate($rules);
 
-        $phones = [];
-        foreach (preg_split('/[|,;\n]/', (string) $request->input('status_phones')) as $raw) {
-            if (trim($raw) === '') {
-                continue;
-            }
-            $phones[] = PhoneNumber::normalize($raw) ?? throw ValidationException::withMessages(['status_phones' => "“{$raw}” is not a Kenyan mobile number."]);
-        }
-        $phones = array_values(array_unique($phones));
-        if ($taken = StatusSender::whereIn('phone', $phones)->where('provider_id', '!=', $provider->id ?? 0)->value('phone')) {
-            throw ValidationException::withMessages(['status_phones' => "{$taken} already belongs to another provider."]);
-        }
+        $phones = StatusPhones::parse($request->input('status_phones'), $provider->id);
 
         $open24 = $request->boolean('open_24h');
 

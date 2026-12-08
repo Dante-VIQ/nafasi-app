@@ -13,7 +13,7 @@
 <body>
 <header>
     <a class="brand" href="{{ page('home') }}">Nafasi</a>
-    @php $here = request()->isMethod('GET') ? request()->url() : route('need', ['need' => request()->route('need')]); @endphp
+    @php $here = request()->isMethod('GET') ? request()->url() : (request()->route('need') ? route('need', ['need' => request()->route('need')]) : route('home')); @endphp
     <a href="{{ $here }}{{ app()->getLocale() === 'sw' ? '' : '?lang=sw' }}">{{ app()->getLocale() === 'sw' ? 'English' : 'Kiswahili' }}</a>
 </header>
 <main>@yield('content')</main>

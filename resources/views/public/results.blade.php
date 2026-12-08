@@ -31,8 +31,23 @@
             <a href="https://wa.me/?text={{ rawurlencode($share.' '.$map) }}" rel="noopener noreferrer" target="_blank">WhatsApp</a>
             <a href="sms:?body={{ rawurlencode($share) }}">SMS</a>
         </div>
+        <details class="fb">
+            <summary>{{ __('ui.helped_q') }}</summary>
+            <form method="post" action="{{ page('feedback') }}">
+                <input type="hidden" name="provider" value="{{ $m['id'] }}">
+                <button name="outcome" value="helped">{{ __('ui.helped') }}</button>
+                <button name="outcome" value="not_helped">{{ __('ui.not_helped') }}</button>
+                <button name="outcome" value="turned_away">{{ __('ui.turned_away') }}</button>
+            </form>
+        </details>
         <p class="note">{{ __('ui.verified_on', ['date' => $m['verified_on']]) }}</p>
     </article>
 @endforeach
 @if ($matches)<p class="note">{{ __('ui.confirm') }}</p>@endif
+@if (! $failed && ($origin ?? false) && \App\Nafasi\Alerts::enabled() && in_array($key, config('nafasi.dispatch.needs'), true))
+    <form method="post" action="{{ page('help.start') }}">
+        @foreach ($origin as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
+        <button class="choice primary">{{ __('ui.help_button') }}</button>
+    </form>
+@endif
 @endsection

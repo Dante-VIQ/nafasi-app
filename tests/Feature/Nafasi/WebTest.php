@@ -89,11 +89,13 @@ class WebTest extends TestCase
 
     public function test_emergency_numbers_survive_a_broken_database(): void
     {
+        Schema::disableForeignKeyConstraints();
         Schema::drop('nf_area_provider');
         Schema::drop('nf_status_updates');
         Schema::drop('users');
         Schema::drop('nf_providers');
         Schema::drop('nf_areas');
+        Schema::enableForeignKeyConstraints();
 
         $this->get('/')->assertOk()->assertSee('tel:922', false);
         $this->get('/need/health.birth')->assertOk()->assertSee('tel:922', false);
@@ -185,7 +187,8 @@ class WebTest extends TestCase
         $admin = $this->user('admin');
         $this->actingAs($admin);
 
-        $this->post("/staff/providers/{$provider->id}/users", ['name' => 'Nurse', 'email' => 'Nurse@Example.test', 'role' => 'admin']);
+        $this->post("/staff/providers/{$provider->id}/users", ['name' => 'Nurse', 'email' => 'Nurse@Example.test', 'role' => 'admin'])->assertSessionHasErrors('role');
+        $this->post("/staff/providers/{$provider->id}/users", ['name' => 'Nurse', 'email' => 'Nurse@Example.test']);
         $user = User::where('email', 'nurse@example.test')->firstOrFail();
         $this->assertSame('provider', $user->role);
         $this->assertTrue(Hash::check(session('password'), $user->password));
@@ -293,5 +296,52 @@ class WebTest extends TestCase
                 $this->assertNull(Provider::firstWhere('code', 'b'));
             }
         }
+    }
+
+    public function test_did_they_help_is_counted_anonymously_and_flags_a_provider(): void
+    {
+        $area = $this->area();
+        $p = $this->provider();
+
+        $this->get("/need/health.birth/area/{$area->id}")->assertSee('name="provider" value="'.$p->id.'"', false);
+
+        foreach (range(1, 3) as $i) {
+            $this->post('/feedback', ['provider' => $p->id, 'outcome' => 'turned_away'])->assertOk()->assertSee('Thank you');
+        }
+        $this->post('/feedback', ['provider' => $p->id, 'outcome' => 'helped'])->assertOk();
+        $this->post('/feedback?lang=sw', ['provider' => $p->id, 'outcome' => 'helped'])->assertSee('Asante');
+        $this->post('/feedback', ['provider' => 99999, 'outcome' => 'helped'])->assertOk(); // same answer, nothing stored
+        $this->post('/feedback', ['provider' => $p->id, 'outcome' => 'bogus'])->assertSessionHasErrors('outcome');
+
+        $rows = DB::table('nf_outcomes')->get();
+        $this->assertSame(2, $rows->count(), 'one row per provider, day and answer');
+        $this->assertSame(['turned_away' => 3, 'helped' => 2], $rows->pluck('total', 'outcome')->all());
+        $this->assertSame(0, \App\Nafasi\Models\StatusUpdate::count(), 'feedback never changes status or ranking');
+
+        $this->actingAs($this->user('admin'));
+        $this->get('/staff/providers')->assertOk()->assertSee('3 turned away: call and check')->assertSee('2 helped');
+    }
+
+    public function test_feedback_is_rate_limited_per_visitor(): void
+    {
+        $p = $this->provider();
+        foreach (range(1, 30) as $i) {
+            $this->post('/feedback', ['provider' => $p->id, 'outcome' => 'helped'])->assertOk();
+        }
+        $this->assertSame(20, (int) DB::table('nf_outcomes')->sum('total'));
+    }
+
+    public function test_poster_and_the_recheck_banner(): void
+    {
+        config(['app.url' => 'https://nafasi.example', 'nafasi.ussd.code' => '*384*123#']);
+        $page = $this->get('/poster')->assertOk()->assertSee('*384*123#')->assertSee('data-qr="https://nafasi.example"', false)->assertSee('922');
+        $this->assertSame([], $page->headers->getCookies());
+
+        config(['nafasi.ussd.code' => '<script>alert(1)</script>']);
+        $this->get('/poster')->assertOk()->assertDontSee('alert(1)', false);
+
+        $waiting = $this->provider(['name' => 'Waiting Clinic', 'verified_on' => null]);
+        $this->actingAs($this->user('admin'));
+        $this->get('/staff/providers')->assertSee('1 listing waiting for your check')->assertSee('Waiting Clinic');
     }
 }

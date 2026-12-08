@@ -20,6 +20,22 @@ class User extends Authenticatable
         return $this->belongsTo(Provider::class);
     }
 
+    public function isFacilityAdmin(): bool
+    {
+        return $this->role === 'facility_admin' && $this->provider_id !== null;
+    }
+
+    public function canDispatch(): bool
+    {
+        return in_array($this->role, ['admin', 'dispatcher'], true);
+    }
+
+    /** Police or child-protection officer: the only people who can issue a missing-child alert. */
+    public function isOfficer(): bool
+    {
+        return $this->role === 'officer' && in_array($this->agency, ['police', 'child_protection'], true);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

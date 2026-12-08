@@ -25,6 +25,18 @@ class FindController
         return view('public.home');
     }
 
+    public function poster()
+    {
+        $url = rtrim((string) config('app.url'), '/');
+        $code = (string) config('nafasi.ussd.code');
+
+        return view('public.poster', [
+            'url' => $url,
+            'display' => preg_replace('#^https?://#', '', $url),
+            'ussd' => preg_match('/^\*\d+(\*\d+)*#$/', $code) ? $code : null,
+        ]);
+    }
+
     public function offline()
     {
         return view('public.offline', ['needs' => $this->catalogue->all()]);
@@ -53,7 +65,7 @@ class FindController
 
     public function inArea(Request $request, Matcher $matcher, string $need, string $area)
     {
-        return $this->results($request, $matcher, $need, fn () => Location::inArea(Area::findOrFail($area)));
+        return $this->results($request, $matcher, $need, fn () => Location::inArea(Area::findOrFail($area)), ['area_id' => $area]);
     }
 
     public function near(Request $request, Matcher $matcher, string $need)
@@ -67,10 +79,11 @@ class FindController
             return redirect(page('need', ['need' => $need]));
         }
 
-        return $this->results($request, $matcher, $need, fn () => Location::at((float) $request->input('latitude'), (float) $request->input('longitude')));
+        return $this->results($request, $matcher, $need, fn () => Location::at((float) $request->input('latitude'), (float) $request->input('longitude')),
+            ['latitude' => round((float) $request->input('latitude'), 4), 'longitude' => round((float) $request->input('longitude'), 4)]);
     }
 
-    private function results(Request $request, Matcher $matcher, string $key, callable $locate)
+    private function results(Request $request, Matcher $matcher, string $key, callable $locate, array $origin = [])
     {
         $need = $this->need($key);
 
@@ -92,7 +105,7 @@ class FindController
         rescue(fn () => RateLimiter::attempt('count:'.sha1((string) $request->ip()), 30,
             fn () => app(SearchCounter::class)->record($key, $location, $result['matches'] !== [])));
 
-        return view('public.results', ['key' => $key, 'need' => $need, 'failed' => false] + $result);
+        return view('public.results', ['key' => $key, 'need' => $need, 'failed' => false, 'origin' => $origin + ['need' => $key]] + $result);
     }
 
     private function need(string $key): array
