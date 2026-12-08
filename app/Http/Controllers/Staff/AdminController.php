@@ -84,7 +84,7 @@ class AdminController
     public function addUser(Request $request, Provider $provider)
     {
         $request->merge(['email' => Str::lower((string) $request->input('email'))]);
-        $data = $request->validate(['name' => 'required|string|max:100', 'email' => 'required|email|max:150|unique:users', 'role' => ['nullable', Rule::in(['provider', 'facility_admin'])]]);
+        $data = $request->validate(['name' => 'required|string|max:100', 'email' => 'required|email|max:150|unique:users', 'role' => ['nullable', Rule::in(['provider', 'facility_admin', 'dispatcher'])]]);
         $role = $data['role'] ?? 'provider';
         unset($data['role']);
         $password = Str::password(16, symbols: false);

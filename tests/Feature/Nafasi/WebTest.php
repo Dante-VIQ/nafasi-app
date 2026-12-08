@@ -89,11 +89,13 @@ class WebTest extends TestCase
 
     public function test_emergency_numbers_survive_a_broken_database(): void
     {
+        Schema::disableForeignKeyConstraints();
         Schema::drop('nf_area_provider');
         Schema::drop('nf_status_updates');
         Schema::drop('users');
         Schema::drop('nf_providers');
         Schema::drop('nf_areas');
+        Schema::enableForeignKeyConstraints();
 
         $this->get('/')->assertOk()->assertSee('tel:922', false);
         $this->get('/need/health.birth')->assertOk()->assertSee('tel:922', false);

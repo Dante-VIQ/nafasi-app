@@ -70,7 +70,7 @@
         @csrf
         <label for="uname">Person's name</label><input id="uname" name="name" required>
         <label for="uemail">Their email</label><input id="uemail" type="email" name="email" required>
-        <label for="urole">Can</label><select id="urole" name="role"><option value="provider">Send status only</option><option value="facility_admin">Also edit details and manage staff</option></select>
+        <label for="urole">Can</label><select id="urole" name="role"><option value="provider">Send status only</option><option value="facility_admin">Also edit details and manage staff</option><option value="dispatcher">Dispatcher (runs the dispatch desk)</option></select>
         <button class="primary-btn">Create sign-in</button>
     </form>
 @endif

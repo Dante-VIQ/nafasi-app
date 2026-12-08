@@ -36,3 +36,5 @@ button.link{background:none;border:0;padding:0;color:var(--brand);font:inherit;t
 @media print{body.poster{background:#fff;color:#000}.noprint{display:none}.poster .line.urgent{background:#fff;color:#000;border-color:#000}.poster .note,.poster .big span,.poster .steps span{color:#333}}
 .fb summary{font-weight:600;margin:8px 0}.fb form{display:flex;gap:8px;flex-wrap:wrap}.fb button{flex:1;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--fg);font:600 .95rem system-ui,sans-serif;cursor:pointer}
 .flag{color:var(--red);font-weight:700}
+.card.muted{opacity:.65}small{font-weight:400}
+.center{text-align:center;border-left-width:1px}a.linkcard{display:block;text-decoration:none;color:inherit}

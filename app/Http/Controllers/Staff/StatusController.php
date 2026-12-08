@@ -16,6 +16,10 @@ class StatusController
             return redirect()->route('admin.providers');
         }
 
+        if ($user->canDispatch()) {
+            return redirect()->route('dispatch.board');
+        }
+
         return view('staff.status', ['provider' => $user->provider?->load('latestStatus')]);
     }
 

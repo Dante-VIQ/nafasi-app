@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Staff\AccountController;
 use App\Http\Controllers\Staff\AdminController;
+use App\Http\Controllers\Staff\DispatchController;
 use App\Http\Controllers\Staff\FacilityController;
+use App\Http\Controllers\Staff\UnitController;
 use App\Http\Controllers\Staff\StatusController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +22,21 @@ Route::prefix('staff')->group(function () {
         Route::get('/password', [AccountController::class, 'showPassword'])->name('staff.password');
         Route::put('/password', [AccountController::class, 'updatePassword'])->middleware('throttle:6,1');
         Route::post('/logout', [AccountController::class, 'logout'])->name('staff.logout');
+
+        Route::middleware('dispatch')->prefix('dispatch')->name('dispatch.')->group(function () {
+            Route::get('/', [DispatchController::class, 'board'])->name('board');
+            Route::get('/new', [DispatchController::class, 'create'])->name('create');
+            Route::post('/', [DispatchController::class, 'store'])->middleware('throttle:60,1')->name('store');
+            Route::get('/incidents/{incident}', [DispatchController::class, 'show'])->whereNumber('incident')->name('show');
+            Route::post('/incidents/{incident}/units/{unit}', [DispatchController::class, 'assign'])->name('assign');
+            Route::post('/incidents/{incident}/destination', [DispatchController::class, 'destination'])->name('destination');
+            Route::post('/incidents/{incident}/finish', [DispatchController::class, 'finish'])->name('finish');
+            Route::post('/units/{unit}/advance', [DispatchController::class, 'advance'])->name('advance');
+            Route::post('/units/{unit}/release', [DispatchController::class, 'release'])->name('release');
+            Route::post('/units/{unit}/service', [DispatchController::class, 'outOfService'])->name('service');
+            Route::get('/units', [DispatchController::class, 'units'])->name('units');
+            Route::get('/times', [DispatchController::class, 'times'])->name('times');
+        });
 
         Route::middleware('facility')->prefix('facility')->name('facility.')->group(function () {
             Route::get('/', [FacilityController::class, 'edit'])->name('edit');
@@ -41,6 +58,11 @@ Route::prefix('staff')->group(function () {
             Route::post('/providers/{provider}/users', [AdminController::class, 'addUser'])->name('users.store');
             Route::post('/users/{user}/password', [AdminController::class, 'resetUser'])->name('users.reset');
             Route::delete('/users/{user}', [AdminController::class, 'removeUser'])->name('users.destroy');
+            Route::get('/units/new', [UnitController::class, 'create'])->name('units.create');
+            Route::post('/units', [UnitController::class, 'store'])->name('units.store');
+            Route::get('/units/{unit}', [UnitController::class, 'edit'])->name('units.edit');
+            Route::put('/units/{unit}', [UnitController::class, 'update'])->name('units.update');
+            Route::delete('/units/{unit}', [UnitController::class, 'destroy'])->name('units.destroy');
             Route::get('/areas', [AdminController::class, 'areas'])->name('areas');
             Route::post('/areas', [AdminController::class, 'storeArea'])->name('areas.store');
             Route::get('/gaps', [AdminController::class, 'gaps'])->name('gaps');

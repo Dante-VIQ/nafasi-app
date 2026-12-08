@@ -74,9 +74,23 @@ Both are off until a secret is set in `.env` (24+ random characters each, for ex
   Answers are limited to 20 per visitor per hour.
 - Listings waiting for verification (new, or after a critical change) are listed in a banner on the admin provider page.
 
+## Dispatch (hospital desk)
+
+A **dispatcher** sign-in (made by an administrator on a provider's page) runs the desk at `/staff/dispatch`:
+
+1. **New incident:** what is needed, how urgent, the area and a landmark. No names or symptoms are asked for or stored.
+2. **Nearest units:** free units of the right kind (ambulance, fire engine or police vehicle) nearest first, with a straight-line
+   distance and a rough time. One tap sends a unit; a unit can only be on one incident, and wrong-kind units are refused.
+3. **Crew steps:** assigned, en route, on scene, transporting, at hospital, free. Every step is timed.
+4. **Take the patient to:** nearby facilities able to handle the case, with live status. Choosing one means the desk calls ahead.
+5. **Response times** shows the median time from opened to a unit assigned and on to the scene.
+
+Administrators add units (`/staff/units/new`). Place details on an incident are cleared after 7 days and the incident is deleted
+after 90 (`config/nafasi.php`, run by the daily scheduler). Crew are updated by phone for now; the desk records the steps.
+
 ## Not built yet
 
-SMS sent by the server (confirmations, "Send to my phone"), two-step sign-in for administrators.
+SMS sent by the server (crew alerts, hospital pre-alerts, "Send to my phone"), a driver phone page, the public "request help" button, two-step sign-in for administrators.
 
 ## History
 

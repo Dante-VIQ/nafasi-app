@@ -90,10 +90,12 @@ class UssdTest extends TestCase
 
     public function test_numbers_survive_a_broken_database(): void
     {
+        Schema::disableForeignKeyConstraints();
         Schema::drop('nf_area_provider');
         Schema::drop('users');
         Schema::drop('nf_providers');
         Schema::drop('nf_areas');
+        Schema::enableForeignKeyConstraints();
 
         $this->assertStringContainsString('922', $this->dial('1*2*1'));
         $this->assertStringContainsString('922', $this->dial(''));

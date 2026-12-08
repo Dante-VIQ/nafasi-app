@@ -25,6 +25,11 @@ class User extends Authenticatable
         return $this->role === 'facility_admin' && $this->provider_id !== null;
     }
 
+    public function canDispatch(): bool
+    {
+        return in_array($this->role, ['admin', 'dispatcher'], true);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

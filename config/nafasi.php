@@ -50,6 +50,20 @@ return [
     // The code people dial, for example *384*123#. Only printed on the poster.
     'ussd' => ['secret' => env('NAFASI_USSD_SECRET'), 'code' => env('NAFASI_USSD_CODE')],
 
+    // Dispatch: which vehicle answers which kind of need, and how long records are kept.
+    'dispatch' => [
+        'needs' => [
+            'health.life_danger', 'health.birth', 'health.sick_child', 'health.injury', 'health.snake_bite',
+            'fire.building', 'fire.bush', 'fire.trapped', 'fire.drowning',
+            'security.danger_now', 'security.gender_violence', 'security.child_risk',
+        ],
+        'service_unit' => ['health' => 'ambulance', 'fire' => 'fire_engine', 'security' => 'police_vehicle'],
+        'speed_kmh' => 40,   // rough average road speed for the time estimate
+        'detour' => 1.4,     // roads are longer than the straight line
+        'location_keep_days' => 7,
+        'incident_keep_days' => 90,
+    ],
+
     'capabilities' => [
         'emergency_department', 'delivery', 'c_section', 'child_outpatient', 'antivenom',
         'pharmacy', 'mental_health', 'crisis_support',
