@@ -11,7 +11,10 @@
     <a class="brand" href="{{ route('staff.home') }}">Nafasi staff</a>
     @auth
     <nav class="nav">
+        @if (auth()->user()->canDispatch())<a href="{{ route('dispatch.board') }}">Dispatch</a><a href="{{ route('dispatch.units') }}">Units</a><a href="{{ route('dispatch.times') }}">Response times</a>@endif
+        @if (auth()->user()->isOfficer() && config('nafasi.missing.enabled'))<a href="{{ route('missing.index') }}">Missing child alerts</a>@endif
         @if (auth()->user()->isAdmin())
+            <a href="{{ route('admin.officers') }}">Officers</a>
             <a href="{{ route('admin.providers') }}">Providers</a>
             <a href="{{ route('admin.areas') }}">Areas</a>
             <a href="{{ route('admin.gaps') }}">Gaps</a>

@@ -74,12 +74,42 @@ Both are off until a secret is set in `.env` (24+ random characters each, for ex
   Answers are limited to 20 per visitor per hour.
 - Listings waiting for verification (new, or after a critical change) are listed in a banner on the admin provider page.
 
+## Dispatch (hospital desk)
+
+A **dispatcher** sign-in (made by an administrator on a provider's page) runs the desk at `/staff/dispatch`:
+
+1. **New incident:** what is needed, how urgent, the area and a landmark. No names or symptoms are asked for or stored.
+2. **Nearest units:** free units of the right kind (ambulance, fire engine or police vehicle) nearest first, with a straight-line
+   distance and a rough time. One tap sends a unit; a unit can only be on one incident, and wrong-kind units are refused.
+3. **Crew steps:** assigned, en route, on scene, transporting, at hospital, free. Every step is timed.
+4. **Take the patient to:** nearby facilities able to handle the case, with live status. Choosing one means the desk calls ahead.
+5. **Response times** shows the median time from opened to a unit assigned and on to the scene.
+
+Administrators add units (`/staff/units/new`). Place details on an incident are cleared after 7 days and the incident is deleted
+after 90 (`config/nafasi.php`, run by the daily scheduler). Crew are updated by phone for now; the desk records the steps.
+
 ## Not built yet
 
-SMS sent by the server (confirmations, "Send to my phone"), two-step sign-in for administrators.
+SMS sent by the server (crew alerts, hospital pre-alerts, "Send to my phone"), a driver phone page, the public "request help" button, two-step sign-in for administrators.
 
 ## History
 
 This replaces the earlier multi-tenant application, which remains in git history.
 It starts with a fresh database. If an old copy is still deployed anywhere, take it
 offline or change its seeded administrator password.
+
+## Request-help alerts (off by default)
+
+Set `NAFASI_ALERTS=true`, `NAFASI_SMS_DRIVER=africastalking`, `AT_USERNAME`, `AT_API_KEY`, `AT_SENDER_ID` and a 24+ character `NAFASI_SMS_SECRET`. `php artisan nafasi:check-release` lists what is missing.
+
+A caller who asks for help gives a phone number and a place. Nafasi texts the nearest capable stations that have a duty phone, three at a time. Stations reply `YES CODE`, `NO CODE` or `FALSE CODE`. A NO or three minutes of silence moves on to the next stations. The caller is texted once, when the first station says YES. Dispatchers see every public request with the number, who was texted and who answered.
+
+Privacy: the caller's number is sent to the alerted stations, stored encrypted, and deleted 24 hours later. Exact places are cleared after 7 days and incidents after 90. Per-visitor, per-number and all-callers hourly limits apply. Duty phones are the same numbers that can text status updates.
+
+## Missing child alerts (off by default)
+
+Set `NAFASI_MISSING=true`. An admin creates officer sign-ins (Staff > Officers) only after checking the person's ID and agency. Only police and child-protection officers can issue an alert, and each sees only their own.
+
+The public sees active alerts at `/missing` (not indexed by search engines) and can send an anonymous sighting: place, time, short note. No name, number, IP or location is stored. Only the issuing officer reads sightings, and is texted at most every ten minutes per case. A picture or description of a person police want to speak to is shown only if the officer marks it authorised, and the page never calls them a suspect.
+
+Retention: photos are re-encoded (location data dropped). Marking a child found, withdrawing, or the alert lapsing (14 days, extendable to 30) deletes the name, description, photos and sightings immediately. A bare record is kept 90 days for statistics. Review with a data-protection adviser before going live: a child's photo is sensitive personal data.

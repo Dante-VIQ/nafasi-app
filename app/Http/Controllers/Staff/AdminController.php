@@ -84,7 +84,7 @@ class AdminController
     public function addUser(Request $request, Provider $provider)
     {
         $request->merge(['email' => Str::lower((string) $request->input('email'))]);
-        $data = $request->validate(['name' => 'required|string|max:100', 'email' => 'required|email|max:150|unique:users', 'role' => ['nullable', Rule::in(['provider', 'facility_admin'])]]);
+        $data = $request->validate(['name' => 'required|string|max:100', 'email' => 'required|email|max:150|unique:users', 'role' => ['nullable', Rule::in(['provider', 'facility_admin', 'dispatcher'])]]);
         $role = $data['role'] ?? 'provider';
         unset($data['role']);
         $password = Str::password(16, symbols: false);
@@ -92,6 +92,23 @@ class AdminController
         (new User)->forceFill($data + ['password' => $password, 'role' => $role, 'provider_id' => $provider->id])->save();
 
         return back()->with('done', "Sign-in created for {$data['email']}.")->with('password', $password);
+    }
+
+    public function officers()
+    {
+        return view('staff.officers', ['officers' => User::where('role', 'officer')->orderBy('name')->get(), 'agencies' => config('nafasi.missing.agencies')]);
+    }
+
+    /** Creating the sign-in is the verification: only do it after checking the person's ID and agency. */
+    public function addOfficer(Request $request)
+    {
+        $request->merge(['email' => Str::lower((string) $request->input('email'))]);
+        $data = $request->validate(['name' => 'required|string|max:100', 'email' => 'required|email|max:150|unique:users', 'agency' => ['required', Rule::in(array_keys(config('nafasi.missing.agencies')))]]);
+        $password = Str::password(16, symbols: false);
+
+        (new User)->forceFill($data + ['password' => $password, 'role' => 'officer'])->save();
+
+        return back()->with('done', "Officer sign-in created for {$data['email']}.")->with('password', $password);
     }
 
     public function resetUser(User $user)

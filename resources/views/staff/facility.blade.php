@@ -29,7 +29,7 @@
     <label for="closes_at">Closes</label><input id="closes_at" type="time" name="closes_at" value="{{ old('closes_at', $provider->closes_at) }}">
     <label for="payment">Payment accepted (for example: sha, cash)</label><input id="payment" name="payment" value="{{ old('payment', implode(', ', $provider->payment ?? [])) }}">
 
-    <label for="status_phones">Phones that may text 1, 2 or 3 to update status (separate with commas)</label>
+    <label for="status_phones">Duty phones: receive help alerts and may text 1, 2 or 3 for status (separate with commas)</label>
     <input id="status_phones" name="status_phones" value="{{ old('status_phones', $senders) }}" placeholder="0712 345678">
 
     <p class="warn">Changing the phone, location or abilities hides your listing until Nafasi has checked them again.</p>

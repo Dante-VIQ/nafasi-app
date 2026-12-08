@@ -46,9 +46,49 @@ return [
     ],
 
     // Incoming SMS status updates. Off until NAFASI_SMS_SECRET (24+ random characters) is set.
-    'sms' => ['secret' => env('NAFASI_SMS_SECRET')],
+    'sms' => [
+        'secret' => env('NAFASI_SMS_SECRET'),
+        // 'africastalking' sends real texts. Anything else only writes them to the log (local testing).
+        'driver' => env('NAFASI_SMS_DRIVER'),
+        'username' => env('AT_USERNAME'),
+        'api_key' => env('AT_API_KEY'),
+        'sender_id' => env('AT_SENDER_ID'),
+    ],
+
+    // "Request help": text the nearest capable stations. Off until NAFASI_ALERTS=true.
+    'missing' => [
+        'enabled' => (bool) env('NAFASI_MISSING', false),
+        'default_days' => 14,     // an alert lapses by itself unless the officer extends it
+        'max_days' => 30,         // longest total life of one alert
+        'photo_kb' => 4096,
+        'closed_keep_days' => 90, // bare record (no names, photos or sightings) kept for statistics
+        'agencies' => ['police' => 'Police', 'child_protection' => 'Child protection officer'],
+    ],
+
+    'alerts' => [
+        'enabled' => (bool) env('NAFASI_ALERTS', false),
+        'stations_per_round' => 3,
+        'max_stations' => 9,
+        'escalate_after_minutes' => 3,
+        'max_requests_per_hour' => 60,   // all callers together: protects the SMS budget
+        'callback_keep_hours' => 24,     // how long a caller's number is kept
+    ],
     // The code people dial, for example *384*123#. Only printed on the poster.
     'ussd' => ['secret' => env('NAFASI_USSD_SECRET'), 'code' => env('NAFASI_USSD_CODE')],
+
+    // Dispatch: which vehicle answers which kind of need, and how long records are kept.
+    'dispatch' => [
+        'needs' => [
+            'health.life_danger', 'health.birth', 'health.sick_child', 'health.injury', 'health.snake_bite',
+            'fire.building', 'fire.bush', 'fire.trapped', 'fire.drowning',
+            'security.danger_now', 'security.gender_violence', 'security.child_risk',
+        ],
+        'service_unit' => ['health' => 'ambulance', 'fire' => 'fire_engine', 'security' => 'police_vehicle'],
+        'speed_kmh' => 40,   // rough average road speed for the time estimate
+        'detour' => 1.4,     // roads are longer than the straight line
+        'location_keep_days' => 7,
+        'incident_keep_days' => 90,
+    ],
 
     'capabilities' => [
         'emergency_department', 'delivery', 'c_section', 'child_outpatient', 'antivenom',
