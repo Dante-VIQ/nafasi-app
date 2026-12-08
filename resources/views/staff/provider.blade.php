@@ -43,7 +43,7 @@
     @endforeach
     </details>
 
-    <label for="status_phones">Phones that may send status by SMS (separate with commas)</label>
+    <label for="status_phones">Duty phones: receive help alerts and may text status (separate with commas)</label>
     <input id="status_phones" name="status_phones" value="{{ old('status_phones', $senders) }}" placeholder="0712 345678, 0722 345678">
     <p class="note">They text 1 (can receive), 2 (busy) or 3 (cannot receive) to the Nafasi number.</p>
 
