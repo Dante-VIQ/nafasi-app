@@ -19,7 +19,7 @@ class DispatchController
     public function board()
     {
         $priority = array_flip(Incident::PRIORITIES);
-        $incidents = Incident::with('units', 'area')->whereIn('status', ['open', 'dispatched'])->get()
+        $incidents = Incident::with('units', 'area', 'alerts')->whereIn('status', ['open', 'dispatched'])->get()
             ->sortBy(fn ($i) => [$priority[$i->priority], $i->created_at])->values();
 
         return view('staff.dispatch.board', [
@@ -61,7 +61,7 @@ class DispatchController
 
     public function show(Incident $incident)
     {
-        $incident->load('area', 'destination', 'events.unit', 'units.provider');
+        $incident->load('area', 'destination', 'events.unit', 'events.provider', 'units.provider', 'alerts.provider');
 
         return view('staff.dispatch.show', [
             'incident' => $incident,

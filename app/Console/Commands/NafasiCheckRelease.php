@@ -51,6 +51,15 @@ class NafasiCheckRelease extends Command
             $problems[] = 'SESSION_SECURE_COOKIE is not true';
         }
 
+        if (config('nafasi.alerts.enabled')) {
+            if (config('nafasi.sms.driver') !== 'africastalking' || ! config('nafasi.sms.api_key') || ! config('nafasi.sms.username')) {
+                $problems[] = 'NAFASI_ALERTS is on but Africa\'s Talking is not set up (NAFASI_SMS_DRIVER, AT_USERNAME, AT_API_KEY): alerts would not reach stations';
+            }
+            if (! config('nafasi.sms.secret') || strlen((string) config('nafasi.sms.secret')) < 24) {
+                $problems[] = 'NAFASI_SMS_SECRET is not set: stations\' YES/NO replies cannot reach Nafasi';
+            }
+        }
+
         foreach ($problems as $problem) {
             $this->line("- {$problem}");
         }

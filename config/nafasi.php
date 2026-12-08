@@ -46,7 +46,24 @@ return [
     ],
 
     // Incoming SMS status updates. Off until NAFASI_SMS_SECRET (24+ random characters) is set.
-    'sms' => ['secret' => env('NAFASI_SMS_SECRET')],
+    'sms' => [
+        'secret' => env('NAFASI_SMS_SECRET'),
+        // 'africastalking' sends real texts. Anything else only writes them to the log (local testing).
+        'driver' => env('NAFASI_SMS_DRIVER'),
+        'username' => env('AT_USERNAME'),
+        'api_key' => env('AT_API_KEY'),
+        'sender_id' => env('AT_SENDER_ID'),
+    ],
+
+    // "Request help": text the nearest capable stations. Off until NAFASI_ALERTS=true.
+    'alerts' => [
+        'enabled' => (bool) env('NAFASI_ALERTS', false),
+        'stations_per_round' => 3,
+        'max_stations' => 9,
+        'escalate_after_minutes' => 3,
+        'max_requests_per_hour' => 60,   // all callers together: protects the SMS budget
+        'callback_keep_hours' => 24,     // how long a caller's number is kept
+    ],
     // The code people dial, for example *384*123#. Only printed on the poster.
     'ussd' => ['secret' => env('NAFASI_USSD_SECRET'), 'code' => env('NAFASI_USSD_CODE')],
 

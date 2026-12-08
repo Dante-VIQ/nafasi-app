@@ -44,4 +44,10 @@
     </article>
 @endforeach
 @if ($matches)<p class="note">{{ __('ui.confirm') }}</p>@endif
+@if (! $failed && ($origin ?? false) && \App\Nafasi\Alerts::enabled() && in_array($key, config('nafasi.dispatch.needs'), true))
+    <form method="post" action="{{ page('help.start') }}">
+        @foreach ($origin as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
+        <button class="choice primary">{{ __('ui.help_button') }}</button>
+    </form>
+@endif
 @endsection

@@ -10,9 +10,14 @@ class IncidentEvent extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['incident_id', 'unit_id', 'user_id', 'event', 'at'];
+    protected $fillable = ['incident_id', 'unit_id', 'user_id', 'event', 'at', 'provider_id'];
 
     protected $casts = ['at' => 'datetime'];
+
+    public function provider()
+    {
+        return $this->belongsTo(Provider::class);
+    }
 
     public function unit()
     {

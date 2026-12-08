@@ -23,7 +23,7 @@ class SecurityHeaders
             $headers['Strict-Transport-Security'] = 'max-age=31536000';
         }
 
-        if ($request->is('staff', 'staff/*')) {
+        if ($request->is('staff', 'staff/*', 'help', 'help/*')) {
             $headers['Cache-Control'] = 'no-store, private';
         }
 

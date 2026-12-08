@@ -97,3 +97,11 @@ SMS sent by the server (crew alerts, hospital pre-alerts, "Send to my phone"), a
 This replaces the earlier multi-tenant application, which remains in git history.
 It starts with a fresh database. If an old copy is still deployed anywhere, take it
 offline or change its seeded administrator password.
+
+## Request-help alerts (off by default)
+
+Set `NAFASI_ALERTS=true`, `NAFASI_SMS_DRIVER=africastalking`, `AT_USERNAME`, `AT_API_KEY`, `AT_SENDER_ID` and a 24+ character `NAFASI_SMS_SECRET`. `php artisan nafasi:check-release` lists what is missing.
+
+A caller who asks for help gives a phone number and a place. Nafasi texts the nearest capable stations that have a duty phone, three at a time. Stations reply `YES CODE`, `NO CODE` or `FALSE CODE`. A NO or three minutes of silence moves on to the next stations. The caller is texted once, when the first station says YES. Dispatchers see every public request with the number, who was texted and who answered.
+
+Privacy: the caller's number is sent to the alerted stations, stored encrypted, and deleted 24 hours later. Exact places are cleared after 7 days and incidents after 90. Per-visitor, per-number and all-callers hourly limits apply. Duty phones are the same numbers that can text status updates.

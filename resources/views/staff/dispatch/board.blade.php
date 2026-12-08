@@ -9,9 +9,13 @@
 <h2>Open incidents ({{ $incidents->count() }})</h2>
 @forelse ($incidents as $i)
     <a class="card linkcard {{ $i->priority === 'critical' ? 'best' : '' }}" href="{{ route('dispatch.show', $i) }}">
-        <p class="rank">{{ $i->priority }} · {{ $i->ref }} · {{ $i->created_at->diffForHumans() }}</p>
+        <p class="rank">{{ $i->source === 'public' ? 'PUBLIC REQUEST · ' : '' }}{{ $i->priority }} · {{ $i->ref }} · {{ $i->created_at->diffForHumans() }}</p>
         <h2>{{ $needs[$i->need]['label'] ?? $i->need }}</h2>
         <p>{{ $i->landmark ?: ($i->area?->name ?? 'Location by coordinates') }}</p>
+        @if ($i->source === 'public')
+            @php $yes = $i->alerts->where('response', 'yes')->first(); @endphp
+            <p><strong class="{{ $yes ? '' : 'flag' }}">{{ $yes ? 'A station is responding' : ($i->alerts->isEmpty() ? 'No station could be texted: call now' : 'Waiting for a station to confirm') }}</strong></p>
+        @endif
         <p><strong class="{{ $i->units->isEmpty() ? 'flag' : '' }}">{{ $i->units->isEmpty() ? 'No unit sent yet' : $i->units->map(fn ($u) => $u->name.' ('.str_replace('_', ' ', $u->status).')')->implode(', ') }}</strong></p>
     </a>
 @empty

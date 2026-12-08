@@ -18,7 +18,7 @@ class Incident extends Model
 
     protected $fillable = ['ref', 'need', 'priority', 'area_id', 'latitude', 'longitude', 'landmark'];
 
-    protected $casts = ['created_at' => 'datetime', 'dispatched_at' => 'datetime', 'closed_at' => 'datetime', 'latitude' => 'float', 'longitude' => 'float'];
+    protected $casts = ['created_at' => 'datetime', 'dispatched_at' => 'datetime', 'closed_at' => 'datetime', 'latitude' => 'float', 'longitude' => 'float', 'last_alert_at' => 'datetime', 'callback_phone' => 'encrypted'];
 
     public function area()
     {
@@ -33,6 +33,11 @@ class Incident extends Model
     public function events()
     {
         return $this->hasMany(IncidentEvent::class)->orderBy('at')->orderBy('id');
+    }
+
+    public function alerts()
+    {
+        return $this->hasMany(IncidentAlert::class);
     }
 
     public function units()

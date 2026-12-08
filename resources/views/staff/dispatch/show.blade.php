@@ -4,7 +4,7 @@
 @if ($incident->isActive())<meta http-equiv="refresh" content="20">@endif
 @php
     $labels = ['created' => 'Incident opened', 'assigned' => 'Unit assigned', 'en_route' => 'En route', 'on_scene' => 'On scene', 'transporting' => 'Transporting',
-        'at_hospital' => 'At hospital', 'released' => 'Unit released', 'destination' => 'Destination set', 'closed' => 'Closed', 'cancelled' => 'Cancelled'];
+        'at_hospital' => 'At hospital', 'alerted' => 'Station texted', 'responding' => 'Station says it is responding', 'declined' => 'Station cannot come', 'false_alarm' => 'Station says false alarm', 'unanswered' => 'No station has confirmed', 'released' => 'Unit released', 'destination' => 'Destination set', 'closed' => 'Closed', 'cancelled' => 'Cancelled'];
     $tz = config('nafasi.timezone');
 @endphp
 <p><a href="{{ route('dispatch.board') }}">← All incidents</a></p>
@@ -12,6 +12,23 @@
 <p><strong>{{ strtoupper($incident->priority) }}</strong> · {{ $incident->ref }} · {{ $incident->status }} · opened {{ $incident->created_at->diffForHumans() }}</p>
 <p>{{ $incident->landmark ?: 'No landmark' }} · {{ $incident->area?->name ?? 'by coordinates' }}
     @if ($incident->latitude !== null)· <a href="https://www.google.com/maps/dir/?api=1&destination={{ $incident->latitude }},{{ $incident->longitude }}" rel="noopener noreferrer" target="_blank">Map</a>@endif</p>
+@if ($incident->source === 'public')
+    <div class="card best">
+        <p class="rank">Public request for help</p>
+        @if ($incident->callback_phone)
+            <a class="callbtn" href="tel:{{ $incident->callback_phone }}">Call the caller back {{ $incident->callback_phone }}</a>
+            <p class="note">The number is deleted {{ config('nafasi.alerts.callback_keep_hours') }} hours after the request.</p>
+        @else
+            <p class="note">The caller's number has been deleted.</p>
+        @endif
+        @foreach ($incident->alerts->groupBy('provider_id') as $rows)
+            <p>{{ $rows->first()->provider->name }}:
+                <strong>{{ $rows->pluck('response')->contains('yes') ? 'responding' : ($rows->pluck('response')->contains('false') ? 'says false alarm' : ($rows->pluck('response')->contains('no') ? 'cannot come' : ($rows->contains('sent', true) ? 'texted, no reply yet' : 'text failed: call them'))) }}</strong>
+                · <a href="tel:{{ str_replace(' ', '', $rows->first()->provider->phone) }}">{{ $rows->first()->provider->phone }}</a></p>
+        @endforeach
+        @if ($incident->alerts->isEmpty())<p class="warn">No station could be texted. Call the nearest ones now.</p>@endif
+    </div>
+@endif
 @if ($errors->has('dispatch'))<p class="warn" role="alert">{{ $errors->first('dispatch') }}</p>@endif
 
 <h2>Units on this incident</h2>
@@ -77,7 +94,7 @@
 <h2>Timeline</h2>
 <div class="table"><table>
 @foreach ($incident->events as $e)
-<tr><td>{{ $e->at->timezone($tz)->format('H:i:s') }}</td><td>+{{ $e->at->diffInSeconds($incident->created_at, true) < 3600 ? gmdate('i:s', (int) $e->at->diffInSeconds($incident->created_at, true)) : '1h+' }}</td><td>{{ $labels[$e->event] ?? $e->event }}{{ $e->unit ? ': '.$e->unit->name : '' }}</td></tr>
+<tr><td>{{ $e->at->timezone($tz)->format('H:i:s') }}</td><td>+{{ $e->at->diffInSeconds($incident->created_at, true) < 3600 ? gmdate('i:s', (int) $e->at->diffInSeconds($incident->created_at, true)) : '1h+' }}</td><td>{{ $labels[$e->event] ?? $e->event }}{{ $e->unit ? ': '.$e->unit->name : '' }}{{ $e->provider ? ': '.$e->provider->name : '' }}</td></tr>
 @endforeach
 </table></div>
 @endsection
