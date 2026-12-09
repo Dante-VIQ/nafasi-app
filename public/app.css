@@ -21,7 +21,7 @@ footer,.note{color:var(--muted);font-size:.85rem}
 .actions{display:flex;flex-wrap:wrap;gap:8px}.actions a,.actions button{flex:1;text-align:center;padding:10px;border:1px solid var(--border);border-radius:10px;text-decoration:none;background:var(--card);color:var(--brand);font:600 1rem system-ui,sans-serif;cursor:pointer}
 .warn{border:1px solid var(--amber);border-radius:10px;padding:10px 12px}
 label{display:block;margin:10px 0 4px;font-weight:600}
-input,select{width:100%;padding:11px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}
 input[type=checkbox]{width:auto;margin-right:8px}.check{display:block;font-weight:400;margin:4px 0}
 .table{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--border);text-align:left}
 .nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.nav form{margin:0}

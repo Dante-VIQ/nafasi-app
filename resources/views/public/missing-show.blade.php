@@ -5,7 +5,7 @@
 @if ($case->photo_path)<img src="{{ route('missing.photo', [$case->ref, 'child']) }}" alt="{{ $case->child_name }}" class="mphoto">@endif
 <p>{{ __('ui.missing_last_seen') }}: <strong>{{ $case->last_seen_place }}</strong>{{ $case->last_seen_at ? ', '.$case->last_seen_at->format('j M Y H:i') : '' }}</p>
 @if ($case->description)<p>{{ $case->description }}</p>@endif
-<p><a class="choice primary center" href="tel:{{ str_replace(' ', '', $case->contact_phone) }}">{{ __('ui.missing_call', ['phone' => $case->contact_phone]) }}</a></p>
+<p><a class="callbtn" href="tel:{{ str_replace(' ', '', $case->contact_phone) }}">{{ __('ui.missing_call', ['phone' => $case->contact_phone]) }}</a></p>
 
 @if ($case->person_authorised && ($case->person_photo_path || $case->person_description))
     <div class="card">
@@ -25,6 +25,6 @@
     <label for="place">{{ __('ui.missing_place') }}</label><input id="place" name="place" required maxlength="150">
     <label for="seen_when">{{ __('ui.missing_when') }}</label><input id="seen_when" name="seen_when" maxlength="60">
     <label for="note">{{ __('ui.missing_note') }}</label><textarea id="note" name="note" maxlength="300"></textarea>
-    <button class="choice primary center">{{ __('ui.missing_send') }}</button>
+    <button class="callbtn">{{ __('ui.missing_send') }}</button>
 </form>
 @endsection
