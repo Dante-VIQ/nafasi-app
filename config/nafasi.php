@@ -56,6 +56,9 @@ return [
     ],
 
     // "Request help": text the nearest capable stations. Off until NAFASI_ALERTS=true.
+    // Crew links and hospital pre-alert texts. Off until switched on; needs the SMS settings below.
+    'crew' => ['enabled' => (bool) env('NAFASI_CREW', false)],
+
     'missing' => [
         'enabled' => (bool) env('NAFASI_MISSING', false),
         'default_days' => 14,     // an alert lapses by itself unless the officer extends it

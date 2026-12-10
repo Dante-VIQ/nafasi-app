@@ -26,9 +26,17 @@ class Unit extends Model
 
     protected $table = 'nf_units';
 
+    protected static function booted(): void
+    {
+        // A private link for the crew, so they can update their own unit without an account.
+        static::creating(fn (Unit $u) => $u->crew_token ??= strtolower(\Illuminate\Support\Str::random(24)));
+    }
+
     public $timestamps = false;
 
     protected $fillable = ['code', 'name', 'kind', 'provider_id', 'phone', 'is_active'];
+
+    protected $hidden = ['crew_token'];
 
     protected $casts = ['is_active' => 'boolean', 'status_at' => 'datetime', 'located_at' => 'datetime', 'latitude' => 'float', 'longitude' => 'float'];
 

@@ -4,7 +4,7 @@
 @if ($incident->isActive())<meta http-equiv="refresh" content="20">@endif
 @php
     $labels = ['created' => 'Incident opened', 'assigned' => 'Unit assigned', 'en_route' => 'En route', 'on_scene' => 'On scene', 'transporting' => 'Transporting',
-        'at_hospital' => 'At hospital', 'alerted' => 'Station texted', 'responding' => 'Station says it is responding', 'declined' => 'Station cannot come', 'false_alarm' => 'Station says false alarm', 'unanswered' => 'No station has confirmed', 'released' => 'Unit released', 'destination' => 'Destination set', 'closed' => 'Closed', 'cancelled' => 'Cancelled'];
+        'at_hospital' => 'At hospital', 'alerted' => 'Station texted', 'prealert' => 'Hospital pre-alerted', 'prealert_eta' => 'Hospital told ETA', 'responding' => 'Station says it is responding', 'declined' => 'Station cannot come', 'false_alarm' => 'Station says false alarm', 'unanswered' => 'No station has confirmed', 'released' => 'Unit released', 'destination' => 'Destination set', 'closed' => 'Closed', 'cancelled' => 'Cancelled'];
     $tz = config('nafasi.timezone');
 @endphp
 <p><a href="{{ route('dispatch.board') }}">← All incidents</a></p>

@@ -12,13 +12,10 @@ use Illuminate\Support\Facades\Validator;
 /** What anyone can see: active alerts issued by an officer, and a way to report a sighting without giving a name. */
 class PublicMissingController
 {
-    public function __construct()
-    {
-        abort_unless(Missing::enabled(), 404);
-    }
-
     public function index()
     {
+        abort_unless(Missing::enabled(), 404);
+
         return view('public.missing-index', ['cases' => MissingCase::where('status', 'active')->latest('created_at')->get()]);
     }
 
@@ -68,6 +65,8 @@ class PublicMissingController
 
     private function active(string $ref): MissingCase
     {
+        abort_unless(Missing::enabled(), 404);
+
         return MissingCase::where('ref', strtoupper($ref))->where('status', 'active')->where('expires_at', '>', now())->firstOrFail();
     }
 }

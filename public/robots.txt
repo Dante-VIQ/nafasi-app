@@ -3,3 +3,4 @@ Disallow: /staff
 Disallow: /need/
 Disallow: /help
 Disallow: /missing
+Disallow: /crew

@@ -4,7 +4,9 @@ namespace App\Nafasi;
 
 use App\Nafasi\Models\Incident;
 use App\Nafasi\Models\IncidentEvent;
+use App\Nafasi\Models\Provider;
 use App\Nafasi\Models\Unit;
+use App\Nafasi\Sms\Sender;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -24,7 +26,7 @@ class Dispatch
         Unit::AT_HOSPITAL => [],
     ];
 
-    public function __construct(private Matcher $matcher) {}
+    public function __construct(private Matcher $matcher, private Sender $sms) {}
 
     public function needs(): array
     {
@@ -93,6 +95,8 @@ class Dispatch
             $incident->forceFill(['status' => 'dispatched', 'dispatched_at' => $incident->dispatched_at ?? now()])->save();
             $this->log($incident, $unit, 'assigned', $userId);
         });
+
+        $this->textCrew($incident->fresh(), $unit->fresh());
     }
 
     public function advance(Unit $unit, string $to, ?int $userId): void
@@ -107,6 +111,10 @@ class Dispatch
 
             $this->setStatus($unit, $to, $incident);
             $this->log($incident, $unit, $to, $userId);
+
+            if ($to === Unit::TRANSPORTING) {
+                $this->preAlert($incident->fresh(), $unit->fresh(), true);
+            }
         });
     }
 
@@ -141,6 +149,51 @@ class Dispatch
 
         $incident->forceFill(['destination_provider_id' => $providerId])->save();
         $this->log($incident, null, 'destination', $userId);
+
+        if ($providerId) {
+            $this->preAlert($incident->fresh(), $incident->units()->first(), false);
+        }
+    }
+
+    /** The crew gets one text with the place and their private link. No patient details. */
+    private function textCrew(Incident $incident, Unit $unit): void
+    {
+        $phone = $unit->phone ? PhoneNumber::normalize($unit->phone) : null;
+
+        if (! config('nafasi.crew.enabled') || ! $phone) {
+            return;
+        }
+
+        $where = $incident->landmark ?: ($incident->area?->name ?? 'see map');
+        $place = $incident->location();
+        $map = $place ? ' Map: maps.google.com/?q='.round($place->latitude, 5).','.round($place->longitude, 5) : '';
+        $this->sms->send($phone, "NAFASI {$incident->ref}: {$unit->name} go to {$where}.{$map} Update your steps: ".url('/crew/'.$unit->crew_token));
+    }
+
+    /** Tell the receiving hospital an ambulance is coming: the kind of case and roughly when. Never a name or a condition. */
+    private function preAlert(Incident $incident, ?Unit $unit, bool $withEta): void
+    {
+        $hospital = $incident->destination_provider_id ? Provider::with('statusSenders')->find($incident->destination_provider_id) : null;
+
+        if (! config('nafasi.crew.enabled') || ! $hospital) {
+            return;
+        }
+
+        $eta = '';
+
+        if ($withEta && ($place = $incident->location())) {
+            $km = Location::distanceKm($place->latitude, $place->longitude, $hospital->latitude, $hospital->longitude);
+            $eta = ' Arriving in about '.(int) max(1, round($km * config('nafasi.dispatch.detour') / config('nafasi.dispatch.speed_kmh') * 60)).' min.';
+        }
+
+        $label = app(NeedCatalogue::class)->get($incident->need)['label'];
+        $sent = 0;
+
+        foreach ($hospital->statusSenders->take(3) as $sender) {
+            $sent += $this->sms->send($sender->phone, "NAFASI {$incident->ref}: ambulance coming to {$hospital->name}. Case: {$label}.{$eta} Please get ready.") ? 1 : 0;
+        }
+
+        $this->log($incident, $unit, $withEta ? 'prealert_eta' : 'prealert', null, $hospital->id);
     }
 
     /** Close when every unit is back; cancel for a false alarm or duplicate, which frees them all. */
@@ -212,9 +265,9 @@ class Dispatch
         ])->save();
     }
 
-    private function log(Incident $incident, ?Unit $unit, string $event, ?int $userId): void
+    private function log(Incident $incident, ?Unit $unit, string $event, ?int $userId, ?int $providerId = null): void
     {
-        IncidentEvent::create(['incident_id' => $incident->id, 'unit_id' => $unit?->id, 'user_id' => $userId, 'event' => $event, 'at' => now()]);
+        IncidentEvent::create(['incident_id' => $incident->id, 'unit_id' => $unit?->id, 'user_id' => $userId, 'provider_id' => $providerId, 'event' => $event, 'at' => now()]);
     }
 
     private function ref(): string

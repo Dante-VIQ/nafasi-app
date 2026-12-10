@@ -9,6 +9,9 @@
         <h2>{{ $u->name }} <small>({{ str_replace('_', ' ', $u->kind) }}{{ $u->provider ? ', base: '.$u->provider->name : '' }})</small></h2>
         <p><strong>{{ str_replace('_', ' ', $u->status) }}</strong>{{ $u->status_at ? ', '.$u->status_at->diffForHumans() : '' }}{{ $u->incident ? ' · incident '.$u->incident->ref : '' }}
            · <a href="tel:{{ str_replace(' ', '', $u->phone) }}">{{ $u->phone }}</a></p>
+        @if (config('nafasi.crew.enabled') && $u->crew_token)
+            <details><summary>Crew link</summary><p class="note">Give this private link to the crew only. Anyone with it can update this unit.</p><p class="secret">{{ url('/crew/'.$u->crew_token) }}</p></details>
+        @endif
         <div class="actions">
             @if ($u->status !== 'free' && $u->status !== 'out_of_service')
                 <form method="post" action="{{ route('dispatch.release', $u) }}">@csrf<button>Mark free</button></form>

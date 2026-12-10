@@ -23,11 +23,11 @@ class SecurityHeaders
             $headers['Strict-Transport-Security'] = 'max-age=31536000';
         }
 
-        if ($request->is('staff', 'staff/*', 'help', 'help/*')) {
+        if ($request->is('staff', 'staff/*', 'help', 'help/*', 'crew/*')) {
             $headers['Cache-Control'] = 'no-store, private';
         }
 
-        if ($request->is('missing', 'missing/*')) {
+        if ($request->is('missing', 'missing/*', 'crew/*')) {
             $headers['X-Robots-Tag'] = 'noindex';
         }
 

@@ -113,3 +113,11 @@ Set `NAFASI_MISSING=true`. An admin creates officer sign-ins (Staff > Officers) 
 The public sees active alerts at `/missing` (not indexed by search engines) and can send an anonymous sighting: place, time, short note. No name, number, IP or location is stored. Only the issuing officer reads sightings, and is texted at most every ten minutes per case. A picture or description of a person police want to speak to is shown only if the officer marks it authorised, and the page never calls them a suspect.
 
 Retention: photos are re-encoded (location data dropped). Marking a child found, withdrawing, or the alert lapsing (14 days, extendable to 30) deletes the name, description, photos and sightings immediately. A bare record is kept 90 days for statistics. Review with a data-protection adviser before going live: a child's photo is sensitive personal data.
+
+## Crew page and hospital pre-alert (off by default)
+
+Set `NAFASI_CREW=true` (and the SMS settings above). Every unit has a private crew link, shown to dispatchers under Units > Crew link. When a unit is assigned, its crew phone gets a text with the place, a map link and that link. The crew page has one big button for the next step (on my way, arrived, taking the patient to hospital, arrived at the hospital) and "I am free". The unit's ambulance can say when it is free without a call to the desk.
+
+When the dispatcher sets a destination, the hospital's duty phones are texted that an ambulance is coming and what kind of case it is; they get a second text with an ETA when the crew starts transport. No name, age or condition is ever sent or stored. The ETA is a straight-line estimate, not live tracking.
+
+Anyone with a crew link can update that unit, so treat links like keys: give them to the crew only, and regenerate a link by recreating the unit if a phone is lost.
